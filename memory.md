@@ -1,0 +1,157 @@
+# memory.md — Decisiones y contexto del proyecto Lunara
+
+> Este archivo es la memoria permanente del proyecto. Claude Code lo carga en cada sesión (vía `CLAUDE.md`) y lo actualiza al terminar cada tarea.
+> Reglas: solo información IMPORTANTE, cada entrada con fecha y fuente, nunca se borra historial (se marca `[REEMPLAZADA]` u `[OBSOLETA]`).
+> Prefijos: **D-** decisión confirmada · **P-** propuesta sin confirmar (NO implementar) · **Q-** pregunta abierta · **L-** lección aprendida.
+
+## Estado actual
+
+- **Fase:** plan de la demo propuesto (T0–T12, ver el registro de sesiones), **esperando la aprobación de Carlos**. Código aún no creado.
+- **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
+- **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
+- **Última actualización:** 2026-10-24.
+
+## Contexto clave (no cambia)
+
+- **Clínica piloto:** Smile Dental Studio, Santa Rosa, El Oro, Ecuador.
+  - Dos odontólogas: la principal, dueña de la clínica, y una suplente que la cubre cuando falta. Nunca atienden a la vez. Ambas tienen los mismos permisos (D-032).
+  - No tienen recepcionista ni asistente.
+- **Situación actual:**
+  - Las historias clínicas se llevan en un Word por paciente (`docs/referencia/HISTORIA_CLINICA.docx`).
+  - Las citas llegan por WhatsApp, llamadas y a veces Instagram.
+- **Formato de la historia clínica:** el Word es una versión recortada del Formulario 033 del MSP (Ecuador). Comparten la notación FDI, la simbología y los indicadores de placa, cálculo y gingivitis.
+- **Competencia:**
+  - OdontoZen (Ecuador): $19.99 a $79.99/mes. Tiene Formulario 033, SRI y firma con el dedo. Su WhatsApp es manual, "en un clic".
+  - Dentalink (Chile): arma el mensaje en WhatsApp Web y alguien lo envía a mano.
+- **Normativa aplicable:**
+  - **AM 5216 del MSP:** clave personal por usuario, trazabilidad de accesos, copia certificada de la historia en 48 h, archivo pasivo a los 5 años sin atención.
+  - **LOPDP:** los datos de salud son datos sensibles.
+  - **SPDP 2025:** los establecimientos de salud que llevan historias clínicas deben designar un delegado de protección de datos. Es una obligación de la clínica.
+
+## Decisiones confirmadas (D-)
+
+| ID | Fecha | Decisión | Fuente |
+|---|---|---|---|
+| D-001 | 2026-10-12 | Construir un sistema de gestión odontológica (historias clínicas, odontograma, agenda, reservas online, recordatorios) para llevarlo a producción como producto comercial. | Carlos |
+| D-002 | 2026-10-12 | La historia clínica se basa en el Formulario 033 del MSP. **Matizada por D-015 y D-016** (fidelidad al Word). | Carlos |
+| D-003 | 2026-10-12 | ~~SaaS multiclínica~~ **[REEMPLAZADA por D-004]** | Carlos |
+| D-004 | 2026-10-20 | Una instalación por clínica. Si el producto crece, se migra a SaaS. Todas las tablas llevan `clinica_id` desde el inicio. | Carlos |
+| D-005 | 2026-10-20 | Datos, dominio y cuentas de hosting son de la clínica. El código es de Carlos; la clínica recibe una licencia de uso. | Carlos |
+| D-006 | 2026-10-20 | Stack: Angular + Tailwind + TypeScript, con Supabase (PostgreSQL, Auth, Storage, Edge Functions). Sin backend propio en la demo. | Carlos |
+| D-007 | 2026-10-20 | Hosting en Cloudflare Pages, plan gratuito, durante la adaptación. Supabase gratuito solo para la demo. Antes de datos reales: Supabase Pro (respaldos diarios). | Carlos |
+| D-008 | 2026-10-20 | La demo usa solo datos ficticios. Plazo de ~1 semana, estimado y no fijo. | Carlos |
+| D-009 | 2026-10-20 | **[REEMPLAZADA por D-032]** Roles: Administradora (principal, con acceso a facturación y configuración) y Odontóloga (suplente: ve y edita todas las historias). | Carlos |
+| D-010 | 2026-10-20 | La facturación electrónica del SRI es obligatoria, en la fase 3. Emisor: persona natural, régimen general, nombre comercial Smile Dental Studio. | Clínica vía Carlos |
+| D-011 | 2026-10-20 | Fuera de alcance por ahora: presupuestos y abonos, consentimientos clínicos por procedimiento, reporte de asistencia. La migración de las historias en Word va después de la fase de prueba. | Carlos |
+| D-012 | 2026-10-20 | Reportes: panel del día, pacientes, clínico y facturación (este último cuando exista la facturación). | Carlos |
+| D-013 | 2026-10-20 | El paciente firma con el dedo en el iPad la declaración de veracidad y protección de datos, y cada evolución del tratamiento. | Carlos |
+| D-014 | 2026-10-20 | Nombre provisional del producto: "Lunara". Se usa el logo de Smile Dental. El nombre definitivo está pendiente (existe Lunara Health en el sector salud). | Carlos |
+| D-015 | 2026-10-20 | La pantalla de la historia clínica es **fiel al Word**: mismos campos, mismo orden, mismas palabras. No se obliga a la odontóloga a adaptarse a algo nuevo. | Carlos |
+| D-016 | 2026-10-20 | El **odontograma es fiel al Word**: misma disposición y simbología. No se agrega nada que ella no conozca. | Carlos |
+| D-017 | 2026-10-20 | Inicio de sesión con **usuario y contraseña**, no con correo. Se implementa con un correo interno sintético en Supabase Auth; cualquiera de las usuarias restablece contraseñas (matizada por D-032). | Carlos |
+| D-018 | 2026-10-20 | Sistema responsive: iPad, tablet, PC y celular. | Carlos |
+| D-019 | 2026-10-20 | En la reserva online el paciente **no elige odontóloga**: lo atiende la que esté disponible. El paciente ve los horarios libres y reserva con sus datos. La reserva queda **agendada directamente**, sin confirmación. El paciente acepta la política de datos (LOPDP) al reservar. | Carlos |
+| D-020 | 2026-10-24 | La parte pública es una **landing (SPA) que da a conocer la clínica e incluye la reserva online**, no una página exclusiva de reservas. Reemplaza a P-003. | Carlos |
+| D-021 | 2026-10-24 | En la reserva online el paciente **elige el servicio de una lista desplegable**. No elige odontóloga. Reemplaza a P-004. | Carlos |
+| D-022 | 2026-10-24 | Disponibilidad: la odontóloga principal trabaja casi todos los días; la suplente trabaja normalmente los fines de semana y cuando reemplaza a la principal. | Clínica vía Carlos |
+| D-023 | 2026-10-24 | **No** se recogen antecedentes antes de la cita y **no** hay modo paciente por ahora. Se revisará según la retroalimentación de la odontóloga. Rechaza P-005. | Carlos |
+| D-024 | 2026-10-24 | La reserva online no pide correo. El comprobante es la pantalla final con un botón "Agregar al calendario" (.ics). Confirma P-006. | Carlos |
+| D-025 | 2026-10-24 | Recordatorio: **un solo mensaje** el día anterior, en horario de oficina, sin promociones: "Hola [nombre], te recordamos tu cita en [clínica] mañana a las [hora]. Si no puedes asistir, responde este mensaje." El canal (API o wa.me) está en D-029. | Carlos |
+| D-026 | 2026-10-24 | **Sin CIE-10.** El CPO/ceo se calcula por dentro desde el odontograma y aparece **solo en el reporte clínico**, no en la historia ni en el PDF. El reporte clínico cuenta hallazgos y tratamientos del odontograma por mes y odontóloga. Los "planes" del 033 no se incluyen. Confirma P-008. | Carlos delegó la decisión en Claude |
+| D-027 | 2026-10-24 | La landing es un **complemento** del sistema principal y va **después de la demo** (fase 2). Su contenido (textos, fotos, servicios) se edita desde el panel. Técnica: prerender para SEO, Cloudflare Turnstile y límite por IP contra reservas falsas, sin testimonios inventados. Las fotos y los textos se definen después. Confirma P-013. | Carlos + decisión técnica |
+| D-028 | 2026-10-24 | **No se calculan duraciones por servicio.** Los tratamientos varían; lo importante es que la reserva se haga y que el paciente recuerde su cita. El servicio elegido en la reserva es informativo. Rechaza P-016. | Carlos |
+| D-029 | 2026-10-24 | Recordatorios por la **API oficial de WhatsApp**. En la demo, con el número de prueba gratuito de Meta. En producción, con coexistencia, una vez que la clínica pase su número de WhatsApp normal a **WhatsApp Business** (Carlos se lo recomendará). Mientras no migre, se usa wa.me como respaldo. Confirma P-014. | Carlos |
+| D-030 | 2026-10-24 | La reserva online solo ofrece horas **dentro del horario de atención semanal** de la clínica, en **turnos de 30 min**. | Carlos |
+| D-031 | 2026-10-24 | **No hay asignación automática por día**: la principal a veces trabaja fines de semana. | Carlos |
+| D-032 | 2026-10-24 | **Un solo nivel de permisos:** la suplente tiene los mismos permisos que la principal, incluida la facturación. Cada una tiene **su propio usuario** (AM 5216: clave personal; cada evolución registra quién atendió). Salvaguarda técnica: **nadie puede desactivar la cuenta de la propietaria, ni ella misma**, para evitar que la clínica se quede sin acceso. Reemplaza los roles diferenciados de D-009. | Carlos |
+| D-033 | 2026-10-24 | **Agenda única de la clínica:** nunca atienden las dos a la vez (una sola área de atención). **1 paciente por turno** de 30 min; las reservas no se asignan a ninguna odontóloga; el choque de horarios se valida a nivel de clínica. La odontóloga que atendió queda registrada al llenar la evolución. Reemplaza la asignación propuesta en P-015 y P-017. | Carlos |
+| D-034 | 2026-10-24 | Horario de atención: **lunes a sábado, de 9:00 a 17:30**, con **pausa de almuerzo de 12:00 a 13:00** sin citas. Son valores aproximados: el horario y la pausa son **configurables** desde el panel, no van fijos en el código. El sábado tiene el mismo horario (Carlos cree que solo se atiende el sábado del fin de semana). | Clínica vía Carlos |
+| D-035 | 2026-10-24 | Servicios iniciales de la lista (agenda, reserva online y landing): Ortodoncia preventiva · Restauraciones dentales · Blanqueamiento dental · Extracciones simples y de muelas del juicio · Prótesis dental · Endodoncia · Diseño de sonrisa · Ortodoncia convencional y especializada. La lista se edita desde el panel. | Clínica vía Carlos |
+| D-036 | 2026-10-24 | Los **días cerrados se omiten por ahora**. Pospone P-018. | Carlos |
+| D-037 | 2026-10-24 | Odontograma de la demo: **arcada superior completa** (el Word recorta el 20% superior de su imagen y no se ven los dientes 18 a 28), rótulo **82** corregido (el Word dice "83" dos veces), **sin filas de movilidad ni recesión**, y caries u obturaciones marcadas **sobre la cara** del diente. No hay foto de una historia real: **la demo es la validación** y se corrige con la retroalimentación de la odontóloga. | Propuesta de Claude aceptada por Carlos al cerrar la planificación |
+| D-038 | 2026-10-24 | Dependencias de la demo aprobadas: Angular (+ service worker), supabase-js, Tailwind (+ PostCSS), angular-eslint, Vitest + jsdom, Playwright, CLI de Supabase, `signature_pad` (firma) y `pdfmake` (PDF, carga diferida). Cierra Q-012. | Carlos |
+| D-039 | 2026-10-24 | Repositorio: `github.com/Carl0u/Lunara`. Por el momento, las cuentas de Supabase y Cloudflare de la demo están a nombre de Carlos (D-005 sigue siendo la meta). Logo de la clínica: `img/logo.jpg`. Cierran Q-016 y la parte git de Q-011. | Carlos |
+| D-040 | 2026-10-24 | **Sesión persistente:** la sesión sigue abierta al cerrar la app. Confirma esa parte de P-011; el bloqueo por inactividad sigue pendiente. Cierra Q-013. | Carlos |
+| D-041 | 2026-10-24 | El N° de historia es un **número correlativo automático** por clínica. Cierra Q-014. | Carlos |
+| D-042 | 2026-10-24 | La cédula se valida con su **dígito verificador** (confirma P-001: aviso que deja guardar, más pasaporte y "sin documento"). | Carlos ("validar correctamente la cédula") |
+| D-043 | 2026-10-24 | **Sin aviso de antecedentes** en la ficha. Rechaza P-009. | Carlos |
+| D-044 | 2026-10-24 | "Alegias" del Word se muestra como **"Alergias"**. Confirma P-012. | Carlos |
+| D-045 | 2026-10-24 | La agenda interna **no permite citas fuera del horario configurado** ni en la pausa de almuerzo. Cierra Q-017. | Carlos |
+| D-046 | 2026-10-24 | Odontograma (cierra Q-015): **(a)** Endodoncia, corona y prótesis fija, removible y total: rojo = indicada, azul = realizada o existente (RF-35). La pérdida por otra causa tiene un solo estado, en el color de la leyenda. **(b)** Prótesis fija y removible: diente inicial → símbolo → diente final, dentro de la misma fila. La prótesis total se marca por arcada (un diente de la arcada → símbolo). **(c)** Caries y obturado se marcan por cara; se pueden elegir varias caras antes del símbolo (por ejemplo, MOD). **(d)** Las marcas de diente completo pueden coexistir (endodoncia + corona) y cada una pasa de rojo a azul con un registro nuevo. Las marcas de ausencia (X roja, X azul y círculo con X) se reemplazan entre sí. **(e)** Números de diente en un solo color neutro. **(f)** En celular, solo el odontograma se desplaza horizontalmente; la página no. | Carlos delegó la decisión en Claude (criterio de odontólogo con trayectoria) |
+
+## Propuestas sin confirmar (P-) — NO implementar todavía
+
+| ID | Fecha | Propuesta | Motivo | Estado |
+|---|---|---|---|---|
+| P-001 | 2026-10-20 | Validación de la cédula con dígito verificador | — | **[CONFIRMADA como D-042]** |
+| P-002 | 2026-10-20 | Bloqueos de horario por odontóloga | — | **[OBSOLETA: agenda única (D-033) y días cerrados pospuestos (D-036)]** |
+| P-003 | 2026-10-20 | ~~Página pública solo de reservas~~ | — | **[RECHAZADA, ver D-020]** |
+| P-004 | 2026-10-20 | ~~Motivos simples en vez de servicios~~ | — | **[REEMPLAZADA por D-021]** |
+| P-005 | 2026-10-20 | ~~Modo paciente en el iPad~~ | — | **[RECHAZADA por ahora, ver D-023]** |
+| P-006 | 2026-10-20 | Sin correo en la reserva, comprobante en pantalla | — | **[CONFIRMADA como D-024]** |
+| P-007 | 2026-10-20 | Mensaje único de recordatorio | — | **[CONFIRMADA como D-025; el canal pasa a P-014]** |
+| P-008 | 2026-10-24 | Sin CIE-10, CPO/ceo solo en el reporte | — | **[CONFIRMADA como D-026]** |
+| P-009 | 2026-10-20 | ~~Aviso visible de antecedentes en la ficha~~ | — | **[RECHAZADA, ver D-043]** |
+| P-010 | 2026-10-20 | Ajustes del odontograma | — | **[PASA A D-037]** |
+| P-011 | 2026-10-20 | Sesión persistente en el iPad, con bloqueo por inactividad. | Es lo que realmente agiliza el acceso (D-017). | **Sesión persistente confirmada como D-040.** Queda pendiente el bloqueo por inactividad: esperando a Carlos. |
+| P-012 | 2026-10-24 | "Alegias" → "Alergias" | — | **[CONFIRMADA como D-044]** |
+| P-013 | 2026-10-24 | Landing en la fase 2, editable, con prerender y antispam | — | **[CONFIRMADA como D-027]** |
+| P-014 | 2026-10-24 | API de WhatsApp con número de prueba y coexistencia | — | **[CONFIRMADA como D-029]** |
+| P-015 | 2026-10-24 | Horario semanal por odontóloga (principal entre semana, suplente fines de semana) + bloqueos por excepciones. Asignación automática de las reservas online según quién atiende ese día. Absorbe P-002. | — | **[REEMPLAZADA por P-017]** |
+| P-016 | 2026-10-24 | Cada servicio de la lista online tiene su duración. Los que requieren evaluación previa (por definir con la clínica) se reservan como "valoración". | La duración depende del tratamiento. | **[RECHAZADA, ver D-028]** |
+| P-017 | 2026-10-24 | Configuración mínima de horarios | — | **[RESUELTA: D-030 y D-031; el resto pasa a P-018]** |
+| P-018 | 2026-10-24 | Días cerrados | — | **[POSPUESTA, ver D-036]** |
+| P-019 | 2026-10-24 | ~~Servicio "Valoración / primera consulta"~~ | — | **[RECHAZADA por Carlos]** |
+| P-020 | 2026-10-24 | Si se cambian los antecedentes después de que el paciente firmó la declaración (D-013), pedir una firma nueva. | Sin esto, la firma avala respuestas que ya no son las firmadas. | Esperando a Carlos |
+
+## Preguntas abiertas (Q-)
+
+- ~~**Q-001** Foto de una historia llenada~~ **[CERRADA 2026-10-24: no está disponible; ver D-037]**
+- ~~**Q-002** ¿La suplente ve la facturación?~~ **[CERRADA 2026-10-24: sí, ver D-032]**
+- **Q-003** Facturación (fase 3), a confirmar con el contador:
+  - Sistema y secuenciales actuales.
+  - Obligación de llevar contabilidad.
+  - IVA de los procedimientos estéticos (servicios de salud 0%; estéticos según el SRI).
+  - Si la suplente factura con el RUC de la clínica.
+  - Notas de crédito.
+- ~~**Q-004** Servicios y horario~~ **[CERRADA 2026-10-24: ver D-034 y D-035]**
+- **Q-005** Nombre comercial definitivo del producto. Hay que buscarlo en SENADI, clases 9 y 42.
+- ~~**Q-006** ¿Landing en el alcance?~~ **[CERRADA 2026-10-24: sí, ver D-020]**
+- **Q-007** Plazo legal de conservación de las historias (15 años según una fuente no oficial) y validez de la firma capturada en pantalla.
+- ~~**Q-008** ¿WhatsApp Business?~~ **[CERRADA 2026-10-24: usa WhatsApp normal; ver P-014]**
+- **Q-009** Contenido de la landing (fotos, textos, redes): se define después; no bloquea la demo.
+- ~~**Q-010** Horario exacto~~ **[CERRADA 2026-10-24: ver D-034; valores aproximados y configurables]**
+- **Q-011** (2026-10-24, Claude al planificar la demo) ~~git~~ (resuelto en D-039). **Docker:** Carlos no lo ve necesario. Para Cloudflare y Supabase en la nube no hace falta, pero `supabase start`, `db reset` local y `supabase test db` sí lo usan (este último corre pg_prove en un contenedor, según la documentación de la CLI). Hay que decidirlo antes de T2.
+- ~~**Q-012** Dependencias~~ **[CERRADA: D-038]**
+- ~~**Q-013** Sesión~~ **[CERRADA: D-040]**
+- ~~**Q-014** N° de historia~~ **[CERRADA: D-041]**
+- ~~**Q-015** Odontograma~~ **[CERRADA: D-046]**
+- ~~**Q-016** Cuentas y logo~~ **[CERRADA: D-039]**
+- ~~**Q-017** Citas fuera de horario~~ **[CERRADA: D-045]**
+- **Q-018** Recordatorio (solo si da tiempo): hora exacta de envío "en horario de oficina" y cuenta de Meta for Developers con el celular de Carlos como destinatario de prueba.
+- **Q-019** (2026-10-24, verificado con la API de GitHub) El repo `Carl0u/Lunara` es **público**. Subiría `memory.md` (decisiones y competencia), el Word con el nombre de la odontóloga y el código de un producto comercial (D-001, D-005). ¿Se pasa a privado antes del primer push?
+
+## Lecciones aprendidas (L-)
+
+> Formato: `L-NNN · AAAA-MM-DD · Contexto → Regla`. Se agregan cuando Carlos corrige algo, cuando falla una verificación evitable o cuando se descubre algo no obvio.
+
+- L-001 · 2026-10-20 · Propuse campos del 033 que el Word no tiene y Carlos pidió fidelidad al Word → Antes de agregar cualquier campo o elemento a la historia clínica o al odontograma, verificar que exista en `docs/referencia/`. Si no existe, va como P-, no se implementa.
+- L-002 · 2026-10-20 · El Word recorta su imagen del odontograma → Ver las imágenes originales de `docs/referencia/` y no asumir que lo impreso muestra todo.
+- L-003 · 2026-10-24 · Al revisar el entorno para la demo, la PC de Carlos no tenía Docker (verificado con `docker --version`) → Antes de una tarea que toque la base, comprobar `docker --version`. Sin Docker no corren `npx supabase start` ni `npx supabase test db`: decirlo y no reportar las pruebas pgTAP como hechas.
+- L-004 · 2026-10-24 · El repo que dio Carlos resultó público → Antes del primer push a un remoto, comprobar su visibilidad (`curl -s https://api.github.com/repos/<dueño>/<repo>`). No subir nada a un repo público sin el OK explícito de Carlos.
+
+## Registro de sesiones
+
+- **2026-10-12:** Investigación de competencia y normativa. Decisiones D-001 a D-003.
+- **2026-10-20:**
+  - Cambio a una instalación por clínica, stack Angular + Supabase, Cloudflare.
+  - Documento de alcance v0.1.
+  - Carlos revisó los requisitos y salieron D-015 a D-019 y P-001 a P-011.
+- **2026-10-24:** Se crean `CLAUDE.md`, `memory.md` y `.claude/rules/`.
+- **2026-10-24:** Carlos confirma D-020 a D-025: landing con reserva, lista de servicios, disponibilidad de las odontólogas, sin antecedentes previos, sin correo, mensaje único. Quedan P-008, P-013 a P-016 y Q-008 y Q-009.
+- **2026-10-24:** D-026 (CIE-10 fuera, CPO/ceo solo en el reporte), D-027 (landing como complemento editable, fase 2), D-028 (sin duraciones por servicio). La clínica usa WhatsApp normal. Abiertas: P-014 y P-017.
+- **2026-10-24:** D-029 (WhatsApp API + recomendar WhatsApp Business), D-030 (horario semanal y turnos de 30 min), D-031 (sin asignación automática). Abierta: P-018. Documento de alcance actualizado a la v0.2.
+- **2026-10-24:** D-032 (mismos permisos para las dos, usuario propio cada una) y D-033 (agenda única, 1 paciente por turno, sin asignación).
+- **2026-10-24:** D-034 (horario de lunes a viernes, configurable), D-035 (8 servicios), D-036 (días cerrados pospuestos). Abiertas: P-019 y Q-010.
+- **2026-10-24:** D-034 actualizado: lunes a sábado de 9:00 a 17:30, almuerzo de 12:00 a 13:00. P-019 rechazada. Planificación cerrada para iniciar la demo.
+- **2026-10-24:** Plan de la demo propuesto, esperando aprobación: T0 preparación · T1 esqueleto · T2 base y acceso · T3 primer despliegue · T4 configuración y servicios · T5 pacientes · T6 odontograma · T7 historia y firma · T8 evoluciones · T9 agenda y panel del día · T10 PDF · T11 WhatsApp (solo si da tiempo) · T12 aceptación. Nuevas: P-020, Q-011 a Q-018, L-003.

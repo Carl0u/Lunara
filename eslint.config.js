@@ -5,6 +5,8 @@ const tseslint = require('typescript-eslint');
 const angular = require('angular-eslint');
 
 module.exports = defineConfig([
+  // Generado con `npm run db:types`: no se edita a mano.
+  { ignores: ['src/app/core/database.types.ts'] },
   {
     files: ['**/*.ts'],
     extends: [

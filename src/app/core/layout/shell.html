@@ -1,10 +1,5 @@
 <div class="flex h-dvh flex-col">
-  <p
-    role="note"
-    class="shrink-0 border-b border-amber-300 bg-amber-100 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] text-center text-sm font-semibold text-amber-950"
-  >
-    {{ texts.demoNotice }}
-  </p>
+  <app-demo-notice />
 
   <div class="flex min-h-0 flex-1 flex-col-reverse md:flex-row">
     <nav
@@ -61,8 +56,27 @@
       </ul>
     </nav>
 
-    <main class="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-8 md:py-6">
-      <router-outlet />
-    </main>
+    <div class="flex min-h-0 flex-1 flex-col">
+      @if (session(); as current) {
+        <header
+          class="flex shrink-0 items-center gap-3 border-b border-stone-200 bg-white px-4 py-1 md:px-8"
+        >
+          <p class="min-w-0 flex-1 truncate text-sm text-stone-600">
+            <span class="font-semibold text-stone-900">{{ current.usuario.nombre }}</span>
+            · {{ current.clinica.nombreComercial }}
+          </p>
+          <button
+            type="button"
+            (click)="signOut()"
+            class="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-brand-700 active:bg-brand-50"
+          >
+            {{ texts.signOut }}
+          </button>
+        </header>
+      }
+      <main class="min-h-0 flex-1 overflow-y-auto px-4 py-4 md:px-8 md:py-6">
+        <router-outlet />
+      </main>
+    </div>
   </div>
 </div>

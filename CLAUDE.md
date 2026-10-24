@@ -45,13 +45,14 @@ Desarrollador y dueño del código: Carlos (una sola persona, en horas libres). 
 | Para qué | Comando |
 |---|---|
 | Servidor local | `npm start` |
-| Supabase local | `npx supabase start` / `npx supabase db reset` (requieren Docker, ver Q-011) |
+| Supabase local | `npx supabase start` / `npm run db:reset` (requieren Docker Desktop abierto). Studio: http://127.0.0.1:54323 |
+| Tipos de la base | `npm run db:types` (después de cada migración; genera `src/app/core/database.types.ts`) |
 | Lint | `npm run lint` (incluye `e2e/`) |
 | Tipos y build | `npm run build` |
 | Pruebas unitarias | `npm test` (una pasada); `npm run test:watch` mientras se programa |
-| Pruebas de base de datos (RLS) | `npx supabase test db` (requiere Docker) |
-| e2e (iPad, PC, celular) | `npm run e2e` (la primera vez: `npx playwright install chromium webkit`). Las capturas quedan en `test-results/capturas/` |
-| Todo junto | `npm run verify` (lint + build + test + e2e; `test db` se suma cuando exista la base, en T2) |
+| Pruebas de base de datos (RLS) | `npm run test:db` (`supabase test db`; requiere Supabase local levantado) |
+| e2e (iPad, PC, celular) | `npm run e2e` (requiere Supabase local con el seed; la primera vez: `npx playwright install chromium webkit`). Las capturas quedan en `test-results/capturas/` |
+| Todo junto | `npm run verify` (lint + build + test + test:db + e2e; requiere Supabase local levantado) |
 
 ## 5. Estructura del repositorio
 

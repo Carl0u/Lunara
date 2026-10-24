@@ -10,7 +10,10 @@
     "test:watch": "ng test",
     "lint": "ng lint",
     "e2e": "playwright test",
-    "verify": "npm run lint && npm run build && npm test && npm run e2e"
+    "test:db": "supabase test db",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > src/app/core/database.types.ts",
+    "verify": "npm run lint && npm run build && npm test && npm run test:db && npm run e2e"
   },
   "private": true,
   "packageManager": "npm@11.19.0",
@@ -22,6 +25,7 @@
     "@angular/platform-browser": "^22.2.0",
     "@angular/router": "^22.2.0",
     "@angular/service-worker": "^22.2.0",
+    "@supabase/supabase-js": "^2.118.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ingresar } from './datos-prueba';
 
 const DEMO_NOTICE = 'Datos de prueba, no ingresar pacientes reales';
 const MIN_TOUCH_TARGET_PX = 44;
@@ -23,6 +24,7 @@ for (const section of SECTIONS) {
     page,
   }, testInfo) => {
     const errors = collectErrors(page);
+    await ingresar(page, 'principal');
     await page.goto(section.path);
 
     await expect(page.getByRole('heading', { level: 1, name: section.heading })).toBeVisible();
@@ -52,7 +54,7 @@ for (const section of SECTIONS) {
 }
 
 test('cambia de sección con un toque y marca la sección activa', async ({ page }) => {
-  await page.goto('/');
+  await ingresar(page, 'principal');
   const nav = page.getByRole('navigation');
 
   await nav.getByRole('link', { name: 'Agenda' }).click();

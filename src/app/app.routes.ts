@@ -1,4 +1,6 @@
 import { Routes } from '@angular/router';
+import { signedInGuard, signedOutGuard } from './core/auth/guards';
+import { AUTH_TEXTS } from './core/auth/texts';
 import { Shell } from './core/layout/shell';
 import { LAYOUT_TEXTS, pageTitle } from './core/layout/texts';
 
@@ -7,8 +9,15 @@ const loadPlaceholder = () =>
 
 export const routes: Routes = [
   {
+    path: 'ingresar',
+    title: pageTitle(AUTH_TEXTS.title),
+    canActivate: [signedOutGuard],
+    loadComponent: () => import('./core/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
     path: '',
     component: Shell,
+    canActivate: [signedInGuard],
     children: [
       {
         path: '',

@@ -1,7 +1,7 @@
 export const LAYOUT_TEXTS = {
   appName: 'Lunara',
-  demoNotice: 'Datos de prueba, no ingresar pacientes reales',
   mainNavLabel: 'Navegación principal',
+  signOut: 'Cerrar sesión',
   nav: {
     home: 'Inicio',
     agenda: 'Agenda',

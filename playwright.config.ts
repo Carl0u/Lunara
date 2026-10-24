@@ -6,6 +6,8 @@ const isCI = !!process.env['CI'];
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
+  // WebKit (iPad) es lento en Windows: con más navegadores en paralelo sus pruebas pasan de 30 s.
+  workers: 3,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: [['list'], ['html', { open: 'never' }]],

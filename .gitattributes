@@ -1,0 +1,7 @@
+# Finales de línea LF en el repo (Cloudflare y Supabase construyen en Linux)
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary
+*.docx binary

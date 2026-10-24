@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** plan de la demo propuesto (T0–T12, ver el registro de sesiones), **esperando la aprobación de Carlos**. Código aún no creado.
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 y T1 hechos** (commits locales, sin push: ver Q-019). Siguiente: T2, que necesita la decisión sobre Docker (Q-011).
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
 - **Última actualización:** 2026-10-24.
@@ -139,6 +139,7 @@
 - L-002 · 2026-10-20 · El Word recorta su imagen del odontograma → Ver las imágenes originales de `docs/referencia/` y no asumir que lo impreso muestra todo.
 - L-003 · 2026-10-24 · Al revisar el entorno para la demo, la PC de Carlos no tenía Docker (verificado con `docker --version`) → Antes de una tarea que toque la base, comprobar `docker --version`. Sin Docker no corren `npx supabase start` ni `npx supabase test db`: decirlo y no reportar las pruebas pgTAP como hechas.
 - L-004 · 2026-10-24 · El repo que dio Carlos resultó público → Antes del primer push a un remoto, comprobar su visibilidad (`curl -s https://api.github.com/repos/<dueño>/<repo>`). No subir nada a un repo público sin el OK explícito de Carlos.
+- L-005 · 2026-10-24 · Al crear el proyecto con Angular 22.2 y TypeScript 6.0 (verificado en los tipos de `@angular/core` y con `tsc`) → OnPush ya es el valor por defecto de los componentes y `strict` ya es el valor por defecto de TypeScript: no hace falta declararlos. npm 11 bloquea los scripts de instalación (`npm install-scripts ls`); los 4 bloqueados (esbuild, lmdb, msgpackr-extract, @parcel/watcher) no hacen falta para build, test ni e2e, y la CLI de Supabase funciona sin ellos. Si una dependencia nueva falla tras instalarla, revisar primero `npm install-scripts ls`.
 
 ## Registro de sesiones
 
@@ -155,3 +156,4 @@
 - **2026-10-24:** D-034 (horario de lunes a viernes, configurable), D-035 (8 servicios), D-036 (días cerrados pospuestos). Abiertas: P-019 y Q-010.
 - **2026-10-24:** D-034 actualizado: lunes a sábado de 9:00 a 17:30, almuerzo de 12:00 a 13:00. P-019 rechazada. Planificación cerrada para iniciar la demo.
 - **2026-10-24:** Plan de la demo propuesto, esperando aprobación: T0 preparación · T1 esqueleto · T2 base y acceso · T3 primer despliegue · T4 configuración y servicios · T5 pacientes · T6 odontograma · T7 historia y firma · T8 evoluciones · T9 agenda y panel del día · T10 PDF · T11 WhatsApp (solo si da tiempo) · T12 aceptación. Nuevas: P-020, Q-011 a Q-018, L-003.
+- **2026-10-24:** Carlos responde las preguntas: D-038 a D-046 (P-001 y P-012 confirmadas, P-009 rechazada, sesión persistente, N° correlativo, sin citas fuera de horario; odontograma delegado en Claude). T0: `git init` y remoto configurado; el repo es público (Q-019), sin push. T1: Angular 22.2.4 zoneless + Tailwind 4 + Vitest + angular-eslint + Playwright (iPad, PC y celular) + PWA solo de la app + `supabase init`. Íconos de la PWA recortados del logo (D-014).

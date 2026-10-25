@@ -1,0 +1,116 @@
+<div class="fixed inset-0 z-40 bg-stone-900/40" aria-hidden="true" (click)="closed.emit()"></div>
+
+<section
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="texts.tooth(diente())"
+  class="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(56rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:p-6"
+>
+  <header class="flex items-center justify-between gap-3">
+    <h2 class="text-xl font-semibold text-stone-900">{{ texts.tooth(diente()) }}</h2>
+    <button type="button" class="btn-primary" (click)="closed.emit()">{{ texts.panel.done }}</button>
+  </header>
+
+  <div class="mt-4 grid gap-6 md:grid-cols-[14rem_1fr]">
+    <!-- Caras: en el dibujo grande o con los botones de texto -->
+    <div>
+      <svg [attr.viewBox]="viewBox" class="mx-auto block w-40 md:w-full" aria-hidden="true">
+        @for (face of faces(); track face.cara) {
+          <path
+            [attr.d]="face.path"
+            [attr.fill]="face.fill"
+            [attr.stroke]="face.selected ? '#7a5251' : '#57534e'"
+            [attr.stroke-width]="face.selected ? 5 : 1.5"
+            [attr.data-cara]="face.cara"
+            class="cursor-pointer"
+            (click)="toggleCara(face.cara)"
+          />
+        }
+      </svg>
+      <p class="mt-3 text-sm font-medium text-stone-700">{{ texts.panel.faces }}</p>
+      <div class="mt-1 grid grid-cols-5 gap-1.5">
+        @for (b of faceButtons(); track b.cara) {
+          <button
+            type="button"
+            class="min-h-12 rounded-lg border text-base font-bold"
+            [class.border-brand-700]="b.selected"
+            [class.bg-brand-700]="b.selected"
+            [class.text-white]="b.selected"
+            [class.border-stone-300]="!b.selected"
+            [class.text-stone-700]="!b.selected"
+            [attr.aria-pressed]="b.selected"
+            [attr.aria-label]="texts.panel.faceButton(b.nombre)"
+            (click)="toggleCara(b.cara)"
+          >
+            {{ b.inicial }}
+          </button>
+        }
+      </div>
+      <p class="mt-2 text-sm text-stone-600" data-testid="caras-elegidas">{{ texts.panel.faces }}: {{ carasTexto() }}</p>
+    </div>
+
+    <!-- Paleta: las dos columnas de la leyenda del Word -->
+    <div>
+      <p class="text-sm text-stone-600">{{ texts.panel.facesHint }}</p>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <p class="text-sm font-semibold text-red-700">{{ texts.panel.pending }}</p>
+        <p class="text-sm font-semibold text-blue-700">{{ texts.panel.done_ }}</p>
+        @for (opcion of paleta; track opcion.id) {
+          <button
+            type="button"
+            class="flex min-h-12 items-center gap-2 rounded-lg border border-stone-300 px-2 text-left text-sm font-medium text-stone-800 active:bg-stone-100 disabled:opacity-40"
+            [disabled]="busy() || needsFaces(opcion)"
+            [attr.data-opcion]="opcion.id"
+            (click)="choose(opcion)"
+          >
+            <app-symbol-icon [simbolo]="opcion.simbolo" [color]="opcion.color" />
+            <span>{{ texts.symbols[opcion.simbolo] }}</span>
+          </button>
+        }
+        @for (opcion of otra; track opcion.id) {
+          <button
+            type="button"
+            class="col-span-2 flex min-h-12 items-center gap-2 rounded-lg border border-stone-300 px-2 text-left text-sm font-medium text-stone-800 active:bg-stone-100 disabled:opacity-40"
+            [disabled]="busy()"
+            [attr.data-opcion]="opcion.id"
+            (click)="choose(opcion)"
+          >
+            <app-symbol-icon [simbolo]="opcion.simbolo" [color]="opcion.color" />
+            <span>{{ texts.symbols[opcion.simbolo] }}</span>
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- Marcas vigentes del diente, con quién y cuándo (sin depender de hover) -->
+  <div class="mt-6">
+    <h3 class="text-sm font-semibold text-stone-700">{{ texts.panel.current }}</h3>
+    @if (lista().length === 0) {
+      <p class="mt-1 text-sm text-stone-500">{{ texts.panel.noMarks }}</p>
+    } @else {
+      <ul class="mt-2 divide-y divide-stone-100">
+        @for (item of lista(); track item.marca.id) {
+          <li class="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+            <app-symbol-icon [simbolo]="item.marca.simbolo" [color]="item.color" [size]="22" />
+            <span class="min-w-0 flex-1">
+              <span class="font-medium text-stone-900">{{ item.texto }}</span>
+              <span class="block text-xs text-stone-500">
+                {{ texts.panel.by((item.marca.registradoEn | date: 'dd/MM/yyyy HH:mm') ?? '', item.marca.autora) }}
+              </span>
+            </span>
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="busy()"
+              [attr.aria-label]="texts.panel.annulLabel(item.texto)"
+              (click)="annulled.emit(item.marca)"
+            >
+              {{ texts.panel.annul }}
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

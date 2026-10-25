@@ -1,0 +1,96 @@
+<ng-template #figures let-drawing>
+  @for (s of drawing.shapes; track $index) {
+    @switch (s.tag) {
+      @case ('path') {
+        <svg:path [attr.d]="s.d" [attr.stroke-width]="s.width" [attr.stroke-dasharray]="s.dash ?? null" />
+      }
+      @case ('circle') {
+        <svg:circle [attr.cx]="s.cx" [attr.cy]="s.cy" [attr.r]="s.r" [attr.stroke-width]="s.width" />
+      }
+      @case ('rect') {
+        <svg:rect [attr.x]="s.x" [attr.y]="s.y" [attr.width]="s.w" [attr.height]="s.h" [attr.stroke-width]="s.width" />
+      }
+    }
+  }
+</ng-template>
+
+<!-- En celular solo el odontograma se desplaza de lado; la página no (D-046f) -->
+<div class="overflow-x-auto rounded-xl bg-white ring-1 ring-stone-200" data-testid="odontograma-scroll">
+  <svg [attr.viewBox]="viewBox" class="block w-full min-w-[760px] select-none" role="group" [attr.aria-label]="texts.title">
+    <g class="fill-stone-500 text-[10px] font-semibold tracking-wide" aria-hidden="true">
+      <text [attr.x]="labels.vestibularSuperior.x" [attr.y]="labels.vestibularSuperior.y">{{ texts.vestibular }}</text>
+      <text [attr.x]="labels.lingual.x" [attr.y]="labels.lingual.y">{{ texts.lingual }}</text>
+      <text [attr.x]="labels.vestibularInferior.x" [attr.y]="labels.vestibularInferior.y">{{ texts.vestibular }}</text>
+    </g>
+    <line
+      [attr.x1]="midline.x"
+      [attr.x2]="midline.x"
+      y1="4"
+      [attr.y2]="midline.y2"
+      class="stroke-stone-200"
+      stroke-dasharray="3 4"
+      aria-hidden="true"
+    />
+
+    @for (band of bands(); track band.key) {
+      <g [attr.stroke]="band.hex" fill="none" stroke-linecap="round" aria-hidden="true" data-testid="protesis">
+        <ng-container [ngTemplateOutlet]="figures" [ngTemplateOutletContext]="{ $implicit: band }" />
+      </g>
+    }
+
+    @for (t of teeth(); track t.diente) {
+      <g
+        role="button"
+        tabindex="0"
+        class="cursor-pointer outline-none"
+        [attr.aria-label]="t.label"
+        [attr.aria-pressed]="t.selected"
+        [attr.data-diente]="t.diente"
+        (click)="tap(t.diente)"
+        (keydown.enter)="tap(t.diente)"
+        (keydown.space)="$event.preventDefault(); tap(t.diente)"
+      >
+        <rect
+          [attr.x]="t.hit.x"
+          [attr.y]="t.hit.y"
+          [attr.width]="t.hit.w"
+          [attr.height]="t.hit.h"
+          rx="6"
+          [class.fill-brand-100]="t.selected"
+          [class.stroke-brand-700]="t.selected"
+          [attr.fill]="t.selected ? null : 'transparent'"
+          stroke-width="2"
+        />
+        <text [attr.x]="t.cx" [attr.y]="t.numberY" text-anchor="middle" class="fill-stone-700 text-[11px] font-semibold">
+          {{ t.diente }}
+        </text>
+        @for (face of t.faces; track face.cara) {
+          <path
+            [attr.d]="face.path"
+            [attr.fill]="face.fill"
+            [attr.data-cara]="face.cara"
+            class="stroke-stone-600"
+            stroke-width="1"
+          />
+        }
+        @for (drawing of t.drawings; track drawing.key) {
+          <g [attr.stroke]="drawing.hex" fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">
+            <ng-container [ngTemplateOutlet]="figures" [ngTemplateOutletContext]="{ $implicit: drawing }" />
+          </g>
+        }
+      </g>
+    }
+  </svg>
+</div>
+
+<section class="mt-3" [attr.aria-label]="texts.legendTitle">
+  <h3 class="text-sm font-semibold text-stone-700">{{ texts.legendTitle }}</h3>
+  <ul class="mt-2 grid grid-cols-2 gap-x-4 gap-y-2 text-sm text-stone-700 sm:grid-cols-3 lg:grid-cols-4">
+    @for (item of leyenda; track item.id) {
+      <li class="flex items-center gap-2">
+        <app-symbol-icon [simbolo]="item.simbolo" [color]="item.color" [size]="22" />
+        {{ texts.symbols[item.simbolo] }}
+      </li>
+    }
+  </ul>
+</section>

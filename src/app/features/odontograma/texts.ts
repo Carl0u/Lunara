@@ -1,0 +1,63 @@
+import type { Simbolo } from './models';
+import type { Cara } from './teeth';
+
+export const ODONTOGRAM_TEXTS = {
+  title: 'Odontograma',
+  loading: 'Cargando el odontograma…',
+  loadError: 'No se pudo cargar el odontograma. Revisa tu conexión e inténtalo de nuevo.',
+  retry: 'Reintentar',
+  hint: 'Toca un diente para marcarlo.',
+  vestibular: 'VESTIBULAR',
+  lingual: 'LINGUAL',
+  legendTitle: 'Simbología del odontograma',
+  tooth: (diente: number) => `Diente ${diente}`,
+  toothLabel: (diente: number, marcas: string) =>
+    marcas ? `Diente ${diente}: ${marcas}` : `Diente ${diente}, sin marcas`,
+  panel: {
+    done: 'Listo',
+    faces: 'Caras',
+    facesHint: 'Para caries u obturado, elige una o más caras.',
+    noFaces: 'ninguna',
+    pending: 'Por hacer (rojo)',
+    done_: 'Realizado (azul)',
+    other: 'Otra',
+    current: 'Marcas de este diente',
+    noMarks: 'Este diente no tiene marcas.',
+    annul: 'Anular',
+    annulLabel: (marca: string) => `Anular ${marca}`,
+    by: (fecha: string, autora: string | null) => (autora ? `${fecha} · ${autora}` : fecha),
+    faceButton: (nombre: string) => `Cara ${nombre}`,
+  },
+  range: {
+    prompt: (simbolo: string, desde: number) => `${simbolo}: toca el diente final (desde el ${desde}).`,
+    wrongRow: 'El diente final tiene que estar en la misma fila.',
+    cancel: 'Cancelar',
+  },
+  toast: {
+    marked: (descripcion: string) => `${descripcion}.`,
+    annulled: (descripcion: string) => `Anulado: ${descripcion}.`,
+    undo: 'Deshacer',
+    error: 'No se pudo guardar la marca. Revisa tu conexión e inténtalo de nuevo.',
+  },
+  symbols: {
+    caries: 'Caries',
+    obturado: 'Obturado',
+    sellante_necesario: 'Sellante necesario',
+    sellante_realizado: 'Sellante realizado',
+    extraccion_indicada: 'Extracción indicada',
+    perdida_caries: 'Pérdida por caries',
+    perdida_otra_causa: 'Pérdida (otra causa)',
+    endodoncia: 'Endodoncia',
+    corona: 'Corona',
+    protesis_fija: 'Prótesis fija',
+    protesis_removible: 'Prótesis removible',
+    protesis_total: 'Prótesis total',
+  } satisfies Record<Simbolo, string>,
+  faces: {
+    vestibular: 'vestibular',
+    lingual: 'lingual o palatina',
+    mesial: 'mesial',
+    distal: 'distal',
+    oclusal: 'oclusal o incisal',
+  } satisfies Record<Cara, string>,
+} as const;

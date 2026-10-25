@@ -57,6 +57,44 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"odontograma_registro": {
+                  Row: {
+                    "anula_a": string | null,"cara": Database["public"]['Enums']["diente_cara"] | null,"clinica_id": string,"diente": number,"diente_hasta": number | null,"estado": Database["public"]['Enums']["odontograma_estado"] | null,"id": string,"paciente_id": string,"registrado_en": string,"registrado_por": string | null,"simbolo": Database["public"]['Enums']["odontograma_simbolo"] | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "anula_a"?: string | null,"cara"?: Database["public"]['Enums']["diente_cara"] | null,"clinica_id"?: string,"diente": number,"diente_hasta"?: number | null,"estado"?: Database["public"]['Enums']["odontograma_estado"] | null,"id"?: string,"paciente_id": string,"registrado_en"?: string,"registrado_por"?: string | null,"simbolo"?: Database["public"]['Enums']["odontograma_simbolo"] | null
+                  }
+                  Update: {
+                    "anula_a"?: string | null,"cara"?: Database["public"]['Enums']["diente_cara"] | null,"clinica_id"?: string,"diente"?: number,"diente_hasta"?: number | null,"estado"?: Database["public"]['Enums']["odontograma_estado"] | null,"id"?: string,"paciente_id"?: string,"registrado_en"?: string,"registrado_por"?: string | null,"simbolo"?: Database["public"]['Enums']["odontograma_simbolo"] | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "odontograma_registro_anula_a_fkey"
+      columns: ["anula_a"]
+isOneToOne: false
+      referencedRelation: "odontograma_registro"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "odontograma_registro_clinica_id_fkey"
+      columns: ["clinica_id"]
+isOneToOne: false
+      referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "odontograma_registro_paciente_id_fkey"
+      columns: ["paciente_id"]
+isOneToOne: false
+      referencedRelation: "paciente"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "odontograma_registro_registrado_por_fkey"
+      columns: ["registrado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"paciente": {
                   Row: {
                     "activo": boolean,"actualizado_en": string | null,"actualizado_por": string | null,"apellidos": string,"busqueda": string | null,"canal_llegada": Database["public"]['Enums']["canal_llegada"] | null,"celular": string,"clinica_id": string,"correo": string | null,"creado_en": string,"creado_por": string | null,"fecha_nacimiento": string,"id": string,"nombres": string,"numero_documento": string | null,"numero_historia": number,"profesion": string | null,"tipo_documento": Database["public"]['Enums']["tipo_documento"]
@@ -140,7 +178,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
+            "canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -260,7 +298,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
+            "canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
           }
         }
 } as const

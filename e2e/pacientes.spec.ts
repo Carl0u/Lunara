@@ -109,6 +109,9 @@ test('la ficha tiene las pestañas Datos, Citas, Historia clínica y Evoluciones
 
   await pestanas.getByRole('link', { name: 'Historia clínica' }).click();
   await expect(page).toHaveURL(/\/historia$/);
+  await expect(page.getByRole('heading', { name: 'Odontograma', exact: true })).toBeVisible();
+
+  await pestanas.getByRole('link', { name: 'Evoluciones' }).click();
   await expect(page.getByText('Esta sección está en construcción.')).toBeVisible();
 });
 

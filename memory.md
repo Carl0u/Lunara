@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T5 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T6 (odontograma).
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T6 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T7 (historia clínica y firma).
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
@@ -101,6 +101,13 @@
 - **Edad:** en años; a los menores de 1 año, en meses.
 - **Desactivar:** existe la columna `activo`, pero sin botón por ahora.
 - El N° de historia lo asigna la base con un contador por clínica (`clinica.ultimo_numero_historia`). Se guarda quién registró y quién editó al paciente. | Carlos aprobó cada decisión |
+| D-058 | 2026-10-25 | Odontograma (T6). Carlos pidió que fuera lo más intuitivo posible y que se tomaran ejemplos de otros programas:
+- **Panel del diente** con dos formas de elegir las caras: tocándolas en el dibujo grande o con botones V·M·O·D·L/P (como Open Dental). Las caras elegidas se ven escritas ("Caras: M · O · D", como Dentalink).
+- **Paleta en dos columnas** igual a la leyenda del Word: rojo (por hacer) y azul (realizado). Cada botón trae su color, así que una caries es diente → cara → símbolo (3 toques) y una corona es diente → símbolo (2).
+- **Anular, no borrar** (como Dentalink): cada marca del diente tiene "Anular" y queda en el historial con fecha y odontóloga. Tras cada marca o anulación aparece un aviso con "Deshacer". El panel sigue abierto para seguir marcando.
+- **Ajustes de dibujo:** todos los dientes del mismo tamaño (en la imagen del Word, 27-28, 37-38, 65 y 75 se ven estirados), temporales alineados bajo sus permanentes y prótesis dibujadas en una franja del lado de la oclusión.
+- **Ubicación:** va en la pestaña "Historia clínica" de la ficha; T7 agrega el resto de la historia alrededor.
+- Fuentes: [ayuda de Dentalink](https://intercom.help/softwaredentalink/es/articles/9493218-como-usar-el-odontograma) y [manual de Open Dental](https://opendental.com/manual/entertreatment.html). | Carlos aprobó el plan y delegó el criterio clínico (D-046) |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -173,6 +180,7 @@
 - L-011 · 2026-10-24 · Las capturas por elemento (`locator.screenshot`) dentro de `<main>` con scroll propio recortan la barra de navegación y engañaron con un texto "cortado" que no lo estaba → Para revisar la navegación o el diseño general, usar capturas de la ventana completa; las de elemento sirven solo para el contenido de esa sección. Además, revisar a ojo las capturas de celular: las pruebas no detectan controles angostos que cortan su texto.
 - L-012 · 2026-10-24 · Un `getByText(/^N° \d+$/)` no encontró el badge porque el marcado deja espacios alrededor del texto → En las e2e, para textos que vienen de la plantilla, usar `data-testid` con `toHaveText(/…/)` o una regex sin `^` ni `$`.
 - L-014 · 2026-10-24 · Tras un despliegue, la demo publicada siguió mostrando la versión anterior: la servía el service worker de la PWA → Al revisar un despliegue, recargar una vez antes de concluir que algo falta (o comprobar el código nuevo en los archivos de `ngsw.json`).
+- L-015 · 2026-10-25 · Figuras SVG dentro de un `ng-template` (fuera de un `<svg>`) se crean como HTML y no se dibujan → Escribirlas como `<svg:path>`, `<svg:circle>`, `<svg:rect>`. Y si una pantalla limita el ancho (`max-w-3xl`), revisar que el odontograma conserve dientes de 44 px o más en el iPad.
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
@@ -216,3 +224,7 @@
   - Lista con buscador, formulario con edad en vivo y aviso de cédula, y ficha con pestañas (Datos lista; Citas, Historia y Evoluciones en construcción).
   - Pruebas: 67 unitarias y 58 e2e.
   - El algoritmo de la cédula es el público de módulo 10, no verificado contra el Registro Civil.
+- **2026-10-25:** T5 revisado en la nube; nueva propuesta P-021 (aviso de versión nueva). T6 (D-058):
+  - Migración `odontograma_registro`, solo inserción, con anulación (`anula_a`) y validaciones de diente FDI, cara, estado y prótesis en una misma fila; 20 pgTAP nuevas (85 en total).
+  - Odontograma SVG fiel al Word, panel del diente, paleta de la leyenda, anular y deshacer.
+  - Pruebas: 89 unitarias y 70 e2e, incluido el criterio de aceptación (caries, obturación, extracción y corona en 3 toques o menos).

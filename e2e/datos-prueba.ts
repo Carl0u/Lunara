@@ -15,6 +15,20 @@ export const PACIENTES_SEED = {
   sofia: { nombre: 'Sofía Prueba Tres' },
 } as const;
 
+/** Registra un paciente ficticio sin documento y deja abierta su ficha. Devuelve su nombre completo. */
+export async function registrarPaciente(page: Page, etiqueta: string): Promise<string> {
+  const apellidos = `${etiqueta} ${Date.now()}`;
+  await page.goto('/pacientes/nuevo');
+  await page.getByLabel('Nombres').fill('Paciente');
+  await page.getByLabel('Apellidos').fill(apellidos);
+  await page.getByText('Sin documento', { exact: true }).click();
+  await page.getByLabel('Fecha de nacimiento').fill('1990-01-01');
+  await page.getByLabel('Celular').fill('0990000300');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page).toHaveURL(/\/pacientes\/[0-9a-f-]{36}$/);
+  return `Paciente ${apellidos}`;
+}
+
 /**
  * Cédula inventada que pasa el dígito verificador (provincia 17). Cambia en cada llamada para no
  * chocar con pacientes de corridas anteriores.

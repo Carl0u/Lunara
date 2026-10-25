@@ -66,7 +66,11 @@ export const routes: Routes = [
                   import('./features/pacientes/patient-data-tab').then((m) => m.PatientDataTab),
               },
               { path: 'citas', loadComponent: loadPlaceholder },
-              { path: 'historia', loadComponent: loadPlaceholder },
+              {
+                path: 'historia',
+                loadComponent: () =>
+                  import('./features/odontograma/odontogram-tab').then((m) => m.OdontogramTab),
+              },
               { path: 'evoluciones', loadComponent: loadPlaceholder },
             ],
           },

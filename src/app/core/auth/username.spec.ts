@@ -5,6 +5,16 @@ describe('username', () => {
     expect(normalizeUsername('  Principal ')).toBe('principal');
   });
 
+  it('acepta también el correo interno completo (D-053)', () => {
+    expect(normalizeUsername(' Suplente@Usuarios.Lunara.Invalid ')).toBe('suplente');
+  });
+
+  it('un correo de otro dominio no se convierte en usuario', () => {
+    const username = normalizeUsername('suplente@gmail.com');
+    expect(username).toBe('suplente@gmail.com');
+    expect(isValidUsername(username)).toBe(false);
+  });
+
   it('acepta letras, números, punto, guion y guion bajo (3 a 30)', () => {
     expect(isValidUsername('od.karla_2')).toBe(true);
     expect(isValidUsername('ab')).toBe(false);

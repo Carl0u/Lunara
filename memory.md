@@ -84,6 +84,8 @@
 | D-049 | 2026-10-24 | El repo `Carl0u/Lunara` queda **público**, como portafolio de Carlos, **con los datos de la clínica completos**. Cierra Q-019. | Carlos |
 | D-050 | 2026-10-24 | **Un solo proyecto en la nube** (`lunara-demo`), sin un segundo proyecto de desarrollo. El desarrollo y las pruebas (pgTAP y e2e) siguen en Supabase local con Docker; la nube se revisa con `npm run start:nube` y desde supabase.com. | Carlos |
 | D-051 | 2026-10-24 | **Ningún dato sensible en el repo:** llaves secretas y service_role, contraseñas de la base y de las usuarias de la nube, tokens (WhatsApp) y la firma `.p12` van en `.env.local` o en los secretos de Supabase, que están en `.gitignore`. Lo que sí se versiona, porque es público por diseño: la URL y la llave publicable del proyecto, y las contraseñas del seed, que solo sirven en Supabase local. | Carlos |
+| D-052 | 2026-10-24 | Si se cambian los antecedentes después de que el paciente firmó la declaración, se pide una **firma nueva** (confirma P-020; se implementa en T7). | Carlos |
+| D-053 | 2026-10-24 | El campo "Usuario" acepta el nombre (`suplente`) o el correo interno completo (`suplente@usuarios.lunara.invalid`). Una usuaria sin confirmar ve "Esta usuaria todavía no está confirmada." en lugar del mensaje de conexión. | Carlos |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -99,7 +101,7 @@
 | P-008 | 2026-10-24 | Sin CIE-10, CPO/ceo solo en el reporte | — | **[CONFIRMADA como D-026]** |
 | P-009 | 2026-10-20 | ~~Aviso visible de antecedentes en la ficha~~ | — | **[RECHAZADA, ver D-043]** |
 | P-010 | 2026-10-20 | Ajustes del odontograma | — | **[PASA A D-037]** |
-| P-011 | 2026-10-20 | Sesión persistente en el iPad, con bloqueo por inactividad. | Es lo que realmente agiliza el acceso (D-017). | **Sesión persistente confirmada como D-040.** Queda pendiente el bloqueo por inactividad: esperando a Carlos. |
+| P-011 | 2026-10-20 | Sesión persistente en el iPad, con bloqueo por inactividad. | Es lo que realmente agiliza el acceso (D-017). | **Sesión persistente confirmada como D-040.** Bloqueo: Carlos propone cerrar la sesión tras 4 h sin actividad; Claude lo recomienda (2026-10-24). Esperando su confirmación. |
 | P-012 | 2026-10-24 | "Alegias" → "Alergias" | — | **[CONFIRMADA como D-044]** |
 | P-013 | 2026-10-24 | Landing en la fase 2, editable, con prerender y antispam | — | **[CONFIRMADA como D-027]** |
 | P-014 | 2026-10-24 | API de WhatsApp con número de prueba y coexistencia | — | **[CONFIRMADA como D-029]** |
@@ -108,7 +110,7 @@
 | P-017 | 2026-10-24 | Configuración mínima de horarios | — | **[RESUELTA: D-030 y D-031; el resto pasa a P-018]** |
 | P-018 | 2026-10-24 | Días cerrados | — | **[POSPUESTA, ver D-036]** |
 | P-019 | 2026-10-24 | ~~Servicio "Valoración / primera consulta"~~ | — | **[RECHAZADA por Carlos]** |
-| P-020 | 2026-10-24 | Si se cambian los antecedentes después de que el paciente firmó la declaración (D-013), pedir una firma nueva. | Sin esto, la firma avala respuestas que ya no son las firmadas. | Esperando a Carlos |
+| P-020 | 2026-10-24 | Nueva firma si cambian los antecedentes | — | **[CONFIRMADA como D-052]** |
 
 ## Preguntas abiertas (Q-)
 
@@ -149,6 +151,7 @@
 - L-005 · 2026-10-24 · Al crear el proyecto con Angular 22.2 y TypeScript 6.0 (verificado en los tipos de `@angular/core` y con `tsc`) → OnPush ya es el valor por defecto de los componentes y `strict` ya es el valor por defecto de TypeScript: no hace falta declararlos. npm 11 bloquea los scripts de instalación (`npm install-scripts ls`); los 4 bloqueados (esbuild, lmdb, msgpackr-extract, @parcel/watcher) no hacen falta para build, test ni e2e, y la CLI de Supabase funciona sin ellos. Si una dependencia nueva falla tras instalarla, revisar primero `npm install-scripts ls`.
 - L-006 · 2026-10-24 · El ingreso devolvió "Email logins are disabled" (verificado con la API de Auth local) → En `supabase/config.toml`, `[auth.email] enable_signup = false` apaga también el ingreso con contraseña. El registro público se cierra solo con `[auth] enable_signup = false`. Lo mismo aplica al proyecto en la nube (T3): revisar las dos opciones.
 - L-007 · 2026-10-24 · Con 6 navegadores en paralelo, las pruebas de iPad (WebKit en Windows) pasaron de 30 s → `playwright.config.ts` usa `workers: 3`. Si vuelven a fallar por tiempo, correr primero `npx playwright test --project=ipad-horizontal` para separar la lentitud de un error real, antes de tocar los tiempos de espera.
+- L-008 · 2026-10-24 · `ng serve --configuration production` activó el service worker de la PWA en localhost:4400: tras recompilar sirvió archivos viejos y la página quedó en blanco (504) → Para servir en desarrollo contra la nube, usar la configuración `nube` (desarrollo + environment de producción, sin service worker). Si la página queda en blanco con 504, desregistrar el service worker del navegador y borrar sus cachés.
 
 ## Registro de sesiones
 

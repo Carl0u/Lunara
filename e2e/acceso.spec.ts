@@ -41,6 +41,14 @@ test('la suplente entra con su propio usuario y ve la misma clínica', async ({ 
   await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(3);
 });
 
+test('también se puede ingresar escribiendo el correo interno completo (D-053)', async ({ page }) => {
+  await page.goto('/ingresar');
+  await page.getByLabel('Usuario').fill(`${USUARIAS.suplente.usuario}@usuarios.lunara.invalid`);
+  await page.getByLabel('Contraseña').fill(USUARIAS.suplente.clave);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
+  await expect(page.getByRole('banner')).toContainText(USUARIAS.suplente.nombre);
+});
+
 test('pantalla de ingreso: sin scroll horizontal y campos táctiles', async ({ page }, testInfo) => {
   await page.goto('/ingresar');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

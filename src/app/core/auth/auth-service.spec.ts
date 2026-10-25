@@ -60,10 +60,16 @@ describe('AuthService', () => {
     expect(auth.isSignedIn()).toBe(true);
   });
 
-  it('distingue usuario o contraseña incorrectos de un fallo de conexión', async () => {
+  it('distingue credenciales incorrectas, usuaria sin confirmar y fallo de conexión', async () => {
     const invalid = new AuthApiError('Invalid login credentials', 400, 'invalid_credentials');
     expect(await setup(fakeSupabase({ signInError: invalid })).signIn('principal', 'x')).toBe(
       'invalid-credentials',
+    );
+
+    TestBed.resetTestingModule();
+    const unconfirmed = new AuthApiError('Email not confirmed', 400, 'email_not_confirmed');
+    expect(await setup(fakeSupabase({ signInError: unconfirmed })).signIn('suplente', 'x')).toBe(
+      'unconfirmed',
     );
 
     TestBed.resetTestingModule();

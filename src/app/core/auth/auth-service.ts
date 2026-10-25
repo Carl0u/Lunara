@@ -4,7 +4,7 @@ import { SUPABASE } from '../supabase';
 import { isValidUsername, normalizeUsername, toInternalEmail } from './username';
 import type { SessionContext } from './usuario';
 
-export type SignInResult = 'ok' | 'invalid-credentials' | 'inactive' | 'failed';
+export type SignInResult = 'ok' | 'invalid-credentials' | 'unconfirmed' | 'inactive' | 'failed';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -34,9 +34,10 @@ export class AuthService {
       password,
     });
     if (error) {
-      return isAuthApiError(error) && error.code === 'invalid_credentials'
-        ? 'invalid-credentials'
-        : 'failed';
+      if (!isAuthApiError(error)) return 'failed';
+      if (error.code === 'invalid_credentials') return 'invalid-credentials';
+      if (error.code === 'email_not_confirmed') return 'unconfirmed';
+      return 'failed';
     }
     return this.loadContext(data.user.id);
   }

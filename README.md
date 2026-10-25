@@ -1,6 +1,6 @@
 # Lunara
 
-Sistema de gestión odontológica (historias clínicas, odontograma, agenda y reservas).
+Sistema de gestión odontológica (historias clínicas, odontograma, agenda y reservas). Clínica piloto: Smile Dental Studio.
 
 - Instrucciones del proyecto y comandos: [`CLAUDE.md`](CLAUDE.md)
 - Decisiones: [`memory.md`](memory.md)

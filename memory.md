@@ -78,6 +78,9 @@
 | D-044 | 2026-10-24 | "Alegias" del Word se muestra como **"Alergias"**. Confirma P-012. | Carlos |
 | D-045 | 2026-10-24 | La agenda interna **no permite citas fuera del horario configurado** ni en la pausa de almuerzo. Cierra Q-017. | Carlos |
 | D-046 | 2026-10-24 | Odontograma (cierra Q-015): **(a)** Endodoncia, corona y prótesis fija, removible y total: rojo = indicada, azul = realizada o existente (RF-35). La pérdida por otra causa tiene un solo estado, en el color de la leyenda. **(b)** Prótesis fija y removible: diente inicial → símbolo → diente final, dentro de la misma fila. La prótesis total se marca por arcada (un diente de la arcada → símbolo). **(c)** Caries y obturado se marcan por cara; se pueden elegir varias caras antes del símbolo (por ejemplo, MOD). **(d)** Las marcas de diente completo pueden coexistir (endodoncia + corona) y cada una pasa de rojo a azul con un registro nuevo. Las marcas de ausencia (X roja, X azul y círculo con X) se reemplazan entre sí. **(e)** Números de diente en un solo color neutro. **(f)** En celular, solo el odontograma se desplaza horizontalmente; la página no. | Carlos delegó la decisión en Claude (criterio de odontólogo con trayectoria) |
+| D-047 | 2026-10-24 | Contraseña de cada usuaria: **mínimo 8 caracteres, con mayúsculas, minúsculas y al menos un carácter especial**. Supabase solo trae reglas fijas: la que incluye símbolos también exige un número (ver Q-020). | Carlos |
+| D-048 | 2026-10-24 | Presupuesto del bundle inicial: aviso a los 700 kB y error a 1 MB (antes 500 kB y 1 MB). supabase-js va en el bundle inicial porque la sesión se recupera al arrancar (D-040); cada pantalla y `pdfmake` se cargan aparte, cuando se usan. | Carlos delegó la decisión en Claude |
+| D-049 | 2026-10-24 | El repo `Carl0u/Lunara` queda **público**, como portafolio de Carlos, **con los datos de la clínica completos**. Cierra Q-019. | Carlos |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -129,7 +132,8 @@
 - ~~**Q-016** Cuentas y logo~~ **[CERRADA: D-039]**
 - ~~**Q-017** Citas fuera de horario~~ **[CERRADA: D-045]**
 - **Q-018** Recordatorio (solo si da tiempo): hora exacta de envío "en horario de oficina" y cuenta de Meta for Developers con el celular de Carlos como destinatario de prueba.
-- **Q-019** (2026-10-24, verificado con la API de GitHub) El repo `Carl0u/Lunara` es **público**. Subiría `memory.md` (decisiones y competencia), el Word con el nombre de la odontóloga y el código de un producto comercial (D-001, D-005). ¿Se pasa a privado antes del primer push?
+- ~~**Q-019** ¿Repo público?~~ **[CERRADA 2026-10-24: sí, con los datos de la clínica; ver D-049]**
+- **Q-020** (2026-10-24, Claude) Contraseñas (D-047): Supabase no tiene una regla "mayúsculas + minúsculas + símbolo" sin número. Opciones: (a) usar `lower_upper_letters_digits_symbols`, que además exige un número y lo valida Supabase mismo; (b) validar la regla exacta en la app y en la Edge Function que crea y restablece contraseñas (RF-03, F2). Hoy solo hay mínimo de 8; las contraseñas del seed ya cumplen las dos opciones.
 
 ## Lecciones aprendidas (L-)
 

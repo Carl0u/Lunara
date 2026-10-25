@@ -3,9 +3,12 @@ import { signedInGuard, signedOutGuard } from './core/auth/guards';
 import { AUTH_TEXTS } from './core/auth/texts';
 import { Shell } from './core/layout/shell';
 import { LAYOUT_TEXTS, pageTitle } from './core/layout/texts';
+import { PATIENTS_TEXTS } from './features/pacientes/texts';
 
 const loadPlaceholder = () =>
   import('./shared/section-placeholder/section-placeholder').then((m) => m.SectionPlaceholder);
+const loadPatientForm = () =>
+  import('./features/pacientes/patient-form-page').then((m) => m.PatientFormPage);
 
 export const routes: Routes = [
   {
@@ -33,9 +36,41 @@ export const routes: Routes = [
       },
       {
         path: 'pacientes',
-        title: pageTitle(LAYOUT_TEXTS.headings.patients),
-        loadComponent: loadPlaceholder,
-        data: { heading: LAYOUT_TEXTS.headings.patients },
+        children: [
+          {
+            path: '',
+            title: pageTitle(LAYOUT_TEXTS.headings.patients),
+            loadComponent: () =>
+              import('./features/pacientes/patients-page').then((m) => m.PatientsPage),
+          },
+          {
+            path: 'nuevo',
+            title: pageTitle(PATIENTS_TEXTS.form.titleNew),
+            loadComponent: loadPatientForm,
+          },
+          {
+            path: ':id/editar',
+            title: pageTitle(PATIENTS_TEXTS.form.titleEdit),
+            loadComponent: loadPatientForm,
+          },
+          {
+            // Título genérico: el nombre del paciente no va en la pestaña ni en el historial
+            path: ':id',
+            title: pageTitle(PATIENTS_TEXTS.detail.title),
+            loadComponent: () =>
+              import('./features/pacientes/patient-page').then((m) => m.PatientPage),
+            children: [
+              {
+                path: '',
+                loadComponent: () =>
+                  import('./features/pacientes/patient-data-tab').then((m) => m.PatientDataTab),
+              },
+              { path: 'citas', loadComponent: loadPlaceholder },
+              { path: 'historia', loadComponent: loadPlaceholder },
+              { path: 'evoluciones', loadComponent: loadPlaceholder },
+            ],
+          },
+        ],
       },
       {
         path: 'configuracion',

@@ -1,0 +1,60 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-4">
+  <a routerLink="/pacientes" class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-brand-700">
+    <span aria-hidden="true">←</span> {{ texts.detail.back }}
+  </a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p role="status" class="text-stone-600">{{ texts.detail.loading }}</p>
+    }
+    @case ('not-found') {
+      <p role="alert" class="card text-stone-700">{{ texts.detail.notFound }}</p>
+    }
+    @case ('error') {
+      <div role="alert" class="card flex flex-wrap items-center gap-3">
+        <p class="flex-1 text-red-700">{{ texts.detail.loadError }}</p>
+        <button type="button" class="btn-secondary" (click)="load()">{{ texts.retry }}</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (header(); as h) {
+        <section class="card" [attr.aria-label]="texts.detail.title">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 class="text-2xl font-semibold text-stone-900">{{ h.name }}</h1>
+            <span
+              data-testid="numero-historia"
+              class="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-800"
+            >
+              {{ h.historyNumber }}
+            </span>
+          </div>
+          <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-stone-600">
+            <span>{{ h.age }}</span>
+            <span>{{ h.document }}</span>
+            <span>{{ h.celular }}</span>
+          </p>
+        </section>
+
+        <nav [attr.aria-label]="texts.detail.tabsLabel" class="overflow-x-auto border-b border-stone-200">
+          <ul class="flex min-w-max gap-1">
+            @for (tab of tabs; track tab.path) {
+              <li>
+                <a
+                  [routerLink]="tab.path"
+                  routerLinkActive="border-brand-700 text-brand-800"
+                  [routerLinkActiveOptions]="{ exact: tab.exact }"
+                  ariaCurrentWhenActive="page"
+                  class="flex min-h-12 items-center border-b-2 border-transparent px-4 font-semibold text-stone-600 active:bg-stone-100"
+                >
+                  {{ tab.label }}
+                </a>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        <router-outlet />
+      }
+    }
+  }
+</div>

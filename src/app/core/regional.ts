@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 
 export const APP_LOCALE = 'es-EC';
+export const APP_TIME_ZONE = 'America/Guayaquil';
 export const APP_CURRENCY = 'USD';
 export const APP_DATE_FORMAT = 'dd/MM/yyyy';
 /**
@@ -15,6 +16,16 @@ export const APP_DATE_FORMAT = 'dd/MM/yyyy';
  * DatePipe solo acepta desplazamientos, no nombres IANA.
  */
 export const APP_UTC_OFFSET = '-0500';
+
+/** Fecha de hoy en Ecuador como "AAAA-MM-DD" (el formato de las fechas de la base). */
+export function todayIso(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: APP_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now);
+}
 
 /** Español de Ecuador, USD, dd/mm/aaaa y hora de Ecuador en todos los pipes (RNF-13). */
 export function provideRegionalSettings(): EnvironmentProviders {

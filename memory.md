@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T4 hechos** (la migración de T4 la lleva Carlos a la nube con `db push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T5 (pacientes).
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T5 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T6 (odontograma).
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
@@ -93,6 +93,14 @@
 - El horario va en la tabla `horario_atencion`, con una fila por día que se atiende. Las horas se eligen en pasos de 30 min, de 06:00 a 22:00, y hay una sola pausa para todos los días.
 - Logo: PNG, JPG o WebP de hasta 2 MB, en el bucket privado `clinica/<clinica_id>/logo`, con URL firmada de 10 min.
 - Los servicios se agregan, se renombran y se desactivan; no se borran ni se reordenan (los nuevos van al final). | Carlos aprobó el plan de T4 |
+| D-057 | 2026-10-24 | Pacientes (T5):
+- **Nombres** y **apellidos** van en dos campos; en la historia y en el PDF se muestran juntos, como en el Word.
+- **Obligatorios:** nombres, apellidos, documento (o "sin documento"), fecha de nacimiento y celular. **Opcionales:** profesión, correo y canal de llegada.
+- **Sin duplicados:** un documento repetido dentro de la clínica no se guarda y la pantalla muestra quién lo tiene.
+- **Celular:** 10 dígitos que empiezan con 09.
+- **Edad:** en años; a los menores de 1 año, en meses.
+- **Desactivar:** existe la columna `activo`, pero sin botón por ahora.
+- El N° de historia lo asigna la base con un contador por clínica (`clinica.ultimo_numero_historia`). Se guarda quién registró y quién editó al paciente. | Carlos aprobó cada decisión |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -162,6 +170,8 @@
 - L-009 · 2026-10-24 · El primer despliegue en Cloudflare Workers respondía 404 en todas las rutas → Un Worker de archivos estáticos necesita `wrangler.jsonc` con `assets.directory = ./dist/lunara/browser` y `not_found_handling = "single-page-application"`. Antes de subir un cambio de despliegue, validarlo con `npx wrangler deploy --dry-run`.
 - L-010 · 2026-10-24 · `supabase gen types` marca como obligatorios y no nulos todos los argumentos de una función SQL; pasar `null` no compila → A un argumento opcional de una función SQL darle `default null` y no enviarlo desde TypeScript.
 - L-011 · 2026-10-24 · Las capturas por elemento (`locator.screenshot`) dentro de `<main>` con scroll propio recortan la barra de navegación y engañaron con un texto "cortado" que no lo estaba → Para revisar la navegación o el diseño general, usar capturas de la ventana completa; las de elemento sirven solo para el contenido de esa sección. Además, revisar a ojo las capturas de celular: las pruebas no detectan controles angostos que cortan su texto.
+- L-012 · 2026-10-24 · Un `getByText(/^N° \d+$/)` no encontró el badge porque el marcado deja espacios alrededor del texto → En las e2e, para textos que vienen de la plantilla, usar `data-testid` con `toHaveText(/…/)` o una regex sin `^` ni `$`.
+- L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
 
@@ -199,3 +209,8 @@
   - Pantalla Configuración con 3 secciones e interruptor compartido (`shared/toggle-switch`).
   - Pruebas: 46 unitarias y 42 e2e (las que guardan cambios corren solo en escritorio).
   - Se corrigió el diseño en celular: horas en su propia línea y botones de servicio juntos.
+- **2026-10-24:** T4 publicado y revisado en la nube con la sesión de Carlos. T5 (D-057):
+  - Migración `paciente` con N° de historia por trigger, búsqueda sin acentos (`unaccent`), documento único por clínica y sin borrado; 22 pgTAP nuevas (65 en total).
+  - Lista con buscador, formulario con edad en vivo y aviso de cédula, y ficha con pestañas (Datos lista; Citas, Historia y Evoluciones en construcción).
+  - Pruebas: 67 unitarias y 58 e2e.
+  - El algoritmo de la cédula es el público de módulo 10, no verificado contra el Registro Civil.

@@ -1,0 +1,62 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-4">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold text-stone-900">{{ texts.heading }}</h1>
+    <a routerLink="/pacientes/nuevo" class="btn-primary">{{ texts.newPatient }}</a>
+  </div>
+
+  <div>
+    <label for="buscar-paciente" class="field-label">{{ texts.searchLabel }}</label>
+    <input
+      id="buscar-paciente"
+      type="search"
+      class="field-input"
+      autocomplete="off"
+      [placeholder]="texts.searchPlaceholder"
+      [value]="query()"
+      (input)="onSearch($event)"
+    />
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p role="status" class="text-stone-600">{{ texts.searching }}</p>
+    }
+    @case ('error') {
+      <div role="alert" class="card flex flex-wrap items-center gap-3">
+        <p class="flex-1 text-red-700">{{ texts.loadError }}</p>
+        <button type="button" class="btn-secondary" (click)="load()">{{ texts.retry }}</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (rows().length === 0) {
+        <p class="card text-stone-600">{{ emptyMessage() }}</p>
+      } @else {
+        <ul class="card divide-y divide-stone-100 p-0 md:p-0" [attr.aria-label]="texts.heading">
+          @for (row of rows(); track row.id) {
+            <li>
+              <a
+                [routerLink]="['/pacientes', row.id]"
+                class="flex min-h-16 flex-col gap-1 px-4 py-3 active:bg-stone-50 md:px-6"
+              >
+                <span class="flex flex-wrap items-baseline justify-between gap-x-3">
+                  <span class="font-semibold text-stone-900" [class.text-stone-400]="!row.activo">
+                    {{ row.name }}
+                  </span>
+                  <span class="text-sm font-medium text-brand-700">{{ row.historyNumber }}</span>
+                </span>
+                <span class="flex flex-wrap gap-x-3 text-sm text-stone-600">
+                  <span>{{ row.document }}</span>
+                  <span>{{ row.celular }}</span>
+                  <span>{{ row.age }}</span>
+                  @if (!row.activo) {
+                    <span class="font-semibold text-stone-500">{{ texts.inactive }}</span>
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

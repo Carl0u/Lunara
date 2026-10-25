@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "clinica": {
                   Row: {
-                    "ciudad": string | null,"creado_en": string,"direccion": string | null,"encabezado_linea_1": string | null,"encabezado_linea_2": string | null,"id": string,"logo_ruta": string | null,"nombre_comercial": string,"pausa_fin": string | null,"pausa_inicio": string | null,"telefono": string | null
+                    "ciudad": string | null,"creado_en": string,"direccion": string | null,"encabezado_linea_1": string | null,"encabezado_linea_2": string | null,"id": string,"logo_ruta": string | null,"nombre_comercial": string,"pausa_fin": string | null,"pausa_inicio": string | null,"telefono": string | null,"ultimo_numero_historia": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "ciudad"?: string | null,"creado_en"?: string,"direccion"?: string | null,"encabezado_linea_1"?: string | null,"encabezado_linea_2"?: string | null,"id"?: string,"logo_ruta"?: string | null,"nombre_comercial": string,"pausa_fin"?: string | null,"pausa_inicio"?: string | null,"telefono"?: string | null
+                    "ciudad"?: string | null,"creado_en"?: string,"direccion"?: string | null,"encabezado_linea_1"?: string | null,"encabezado_linea_2"?: string | null,"id"?: string,"logo_ruta"?: string | null,"nombre_comercial": string,"pausa_fin"?: string | null,"pausa_inicio"?: string | null,"telefono"?: string | null,"ultimo_numero_historia"?: number
                   }
                   Update: {
-                    "ciudad"?: string | null,"creado_en"?: string,"direccion"?: string | null,"encabezado_linea_1"?: string | null,"encabezado_linea_2"?: string | null,"id"?: string,"logo_ruta"?: string | null,"nombre_comercial"?: string,"pausa_fin"?: string | null,"pausa_inicio"?: string | null,"telefono"?: string | null
+                    "ciudad"?: string | null,"creado_en"?: string,"direccion"?: string | null,"encabezado_linea_1"?: string | null,"encabezado_linea_2"?: string | null,"id"?: string,"logo_ruta"?: string | null,"nombre_comercial"?: string,"pausa_fin"?: string | null,"pausa_inicio"?: string | null,"telefono"?: string | null,"ultimo_numero_historia"?: number
                   }
                   Relationships: [
                     
@@ -54,6 +54,38 @@ export type Database = {
       columns: ["clinica_id"]
 isOneToOne: false
       referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"paciente": {
+                  Row: {
+                    "activo": boolean,"actualizado_en": string | null,"actualizado_por": string | null,"apellidos": string,"busqueda": string | null,"canal_llegada": Database["public"]['Enums']["canal_llegada"] | null,"celular": string,"clinica_id": string,"correo": string | null,"creado_en": string,"creado_por": string | null,"fecha_nacimiento": string,"id": string,"nombres": string,"numero_documento": string | null,"numero_historia": number,"profesion": string | null,"tipo_documento": Database["public"]['Enums']["tipo_documento"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activo"?: boolean,"actualizado_en"?: string | null,"actualizado_por"?: string | null,"apellidos": string,"busqueda"?: never,"canal_llegada"?: Database["public"]['Enums']["canal_llegada"] | null,"celular": string,"clinica_id"?: string,"correo"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"fecha_nacimiento": string,"id"?: string,"nombres": string,"numero_documento"?: string | null,"numero_historia"?: number,"profesion"?: string | null,"tipo_documento": Database["public"]['Enums']["tipo_documento"]
+                  }
+                  Update: {
+                    "activo"?: boolean,"actualizado_en"?: string | null,"actualizado_por"?: string | null,"apellidos"?: string,"busqueda"?: never,"canal_llegada"?: Database["public"]['Enums']["canal_llegada"] | null,"celular"?: string,"clinica_id"?: string,"correo"?: string | null,"creado_en"?: string,"creado_por"?: string | null,"fecha_nacimiento"?: string,"id"?: string,"nombres"?: string,"numero_documento"?: string | null,"numero_historia"?: number,"profesion"?: string | null,"tipo_documento"?: Database["public"]['Enums']["tipo_documento"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "paciente_actualizado_por_fkey"
+      columns: ["actualizado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "paciente_clinica_id_fkey"
+      columns: ["clinica_id"]
+isOneToOne: false
+      referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "paciente_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
       referencedColumns: ["id"]
     }
                   ]
@@ -108,7 +140,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            [_ in never]: never
+            "canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -228,7 +260,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
           }
         }
 } as const

@@ -44,6 +44,18 @@ insert into public.usuario (id, clinica_id, nombre_usuario, nombre, es_propietar
   ('d0000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001', 'principal', 'Od. Principal (demo)', true),
   ('d0000000-0000-4000-8000-000000000002', 'c0000000-0000-4000-8000-000000000001', 'suplente', 'Od. Suplente (demo)', false);
 
+-- Pacientes ficticios. Las cédulas son inventadas y pasan el dígito verificador.
+insert into public.paciente (
+  clinica_id, nombres, apellidos, tipo_documento, numero_documento, fecha_nacimiento, profesion,
+  celular, canal_llegada
+) values
+  ('c0000000-0000-4000-8000-000000000001', 'María José', 'Prueba Uno', 'cedula', '1700000019',
+   '1990-05-15', 'Docente', '0990000001', 'whatsapp'),
+  ('c0000000-0000-4000-8000-000000000001', 'Luis Andrés', 'Demo Dos', 'pasaporte', 'PD1234567',
+   '1985-11-30', null, '0990000002', 'instagram'),
+  ('c0000000-0000-4000-8000-000000000001', 'Sofía', 'Prueba Tres', 'sin_documento', null,
+   (current_date - interval '8 months')::date, null, '0990000003', 'referido');
+
 -- Servicios iniciales (D-035), en el orden de la clínica.
 insert into public.servicio (clinica_id, nombre, orden)
 select 'c0000000-0000-4000-8000-000000000001', s.nombre, s.orden

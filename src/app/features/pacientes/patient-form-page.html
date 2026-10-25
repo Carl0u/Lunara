@@ -1,0 +1,164 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-4">
+  <h1 class="text-2xl font-semibold text-stone-900">{{ title() }}</h1>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p role="status" class="text-stone-600">{{ texts.form.loading }}</p>
+    }
+    @case ('error') {
+      <p role="alert" class="card text-red-700">{{ texts.detail.loadError }}</p>
+    }
+    @case ('ready') {
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate class="card flex flex-col gap-4">
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="nombres" class="field-label">{{ texts.fields.nombres }}</label>
+            <input id="nombres" formControlName="nombres" autocomplete="off" class="field-input" />
+            @if (errorFor('nombres'); as error) {
+              <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <label for="apellidos" class="field-label">{{ texts.fields.apellidos }}</label>
+            <input id="apellidos" formControlName="apellidos" autocomplete="off" class="field-input" />
+            @if (errorFor('apellidos'); as error) {
+              <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            }
+          </div>
+        </div>
+
+        <fieldset>
+          <legend class="field-label">{{ texts.fields.documento }}</legend>
+          <div class="mt-1 grid grid-cols-3 gap-2">
+            @for (tipo of tiposDocumento; track tipo) {
+              <label
+                class="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-2 text-center text-sm font-semibold"
+                [class.border-brand-700]="tipoDocumento() === tipo"
+                [class.bg-brand-50]="tipoDocumento() === tipo"
+                [class.text-brand-800]="tipoDocumento() === tipo"
+                [class.border-stone-300]="tipoDocumento() !== tipo"
+                [class.text-stone-700]="tipoDocumento() !== tipo"
+              >
+                <input type="radio" formControlName="tipoDocumento" [value]="tipo" class="sr-only" />
+                {{ texts.documentTypes[tipo] }}
+              </label>
+            }
+          </div>
+        </fieldset>
+
+        @if (tipoDocumento() !== 'sin_documento') {
+          <div>
+            <label for="numero-documento" class="field-label">{{ numeroLabel() }}</label>
+            <input
+              id="numero-documento"
+              formControlName="numeroDocumento"
+              autocomplete="off"
+              [attr.inputmode]="tipoDocumento() === 'cedula' ? 'numeric' : null"
+              [attr.maxlength]="tipoDocumento() === 'cedula' ? 10 : 20"
+              class="field-input"
+            />
+            @if (errorFor('numeroDocumento'); as error) {
+              <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            } @else if (cedulaWarning()) {
+              <p role="status" class="mt-1 text-sm font-medium text-amber-800">{{ texts.form.cedulaWarning }}</p>
+            }
+          </div>
+        }
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="fecha-nacimiento" class="field-label">{{ texts.fields.fechaNacimiento }}</label>
+            <input
+              id="fecha-nacimiento"
+              type="date"
+              formControlName="fechaNacimiento"
+              [max]="today"
+              min="1900-01-01"
+              class="field-input"
+            />
+            @if (errorFor('fechaNacimiento'); as error) {
+              <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <p class="field-label">{{ texts.fields.edad }}</p>
+            <p class="mt-1 flex min-h-12 items-center text-base text-stone-900" aria-live="polite" data-testid="edad">
+              {{ age() ?? '—' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="celular" class="field-label">{{ texts.fields.celular }}</label>
+            <input
+              id="celular"
+              type="tel"
+              inputmode="numeric"
+              maxlength="10"
+              formControlName="celular"
+              autocomplete="off"
+              class="field-input"
+            />
+            @if (errorFor('celular'); as error) {
+              <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <label for="profesion" class="field-label">
+              {{ texts.fields.profesion }} <span class="font-normal text-stone-500">{{ texts.fields.optional }}</span>
+            </label>
+            <input id="profesion" formControlName="profesion" autocomplete="off" class="field-input" />
+          </div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+          <div>
+            <label for="correo" class="field-label">
+              {{ texts.fields.correo }} <span class="font-normal text-stone-500">{{ texts.fields.optional }}</span>
+            </label>
+            <input id="correo" type="email" formControlName="correo" autocomplete="off" class="field-input" />
+            @if (errorFor('correo'); as error) {
+              <p class="mt-1 text-sm text-red-700">{{ error }}</p>
+            }
+          </div>
+          <div>
+            <label for="canal" class="field-label">
+              {{ texts.fields.canal }} <span class="font-normal text-stone-500">{{ texts.fields.optional }}</span>
+            </label>
+            <select id="canal" formControlName="canalLlegada" class="field-input">
+              <option value="">{{ texts.fields.notSpecified }}</option>
+              @for (canal of canales; track canal) {
+                <option [value]="canal">{{ texts.channels[canal] }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        @switch (saveError()) {
+          @case ('invalid') {
+            <p role="alert" class="text-sm font-medium text-red-700">{{ texts.form.errors.invalid }}</p>
+          }
+          @case ('failed') {
+            <p role="alert" class="text-sm font-medium text-red-700">{{ texts.form.errors.failed }}</p>
+          }
+          @case ('duplicate') {
+            <p role="alert" class="text-sm font-medium text-red-700">
+              {{ texts.form.errors.duplicate }}
+              @if (existing(); as other) {
+                <a [routerLink]="['/pacientes', other.id]" class="underline">
+                  {{ other.nombreCompleto }} ({{ texts.historyNumber(other.numeroHistoria) }})
+                </a>
+              }
+            </p>
+          }
+        }
+
+        <div class="flex flex-wrap justify-end gap-3">
+          <a [routerLink]="cancelLink()" class="btn-secondary min-h-12">{{ texts.form.cancel }}</a>
+          <button type="submit" class="btn-primary" [disabled]="saving()">{{ saveLabel() }}</button>
+        </div>
+      </form>
+    }
+  }
+</div>

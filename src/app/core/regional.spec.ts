@@ -1,7 +1,14 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRegionalSettings } from './regional';
+import { provideRegionalSettings, todayIso } from './regional';
+
+describe('todayIso', () => {
+  it('da la fecha de Ecuador aunque en UTC ya sea el día siguiente', () => {
+    expect(todayIso(new Date('2026-10-25T03:00:00Z'))).toBe('2026-10-24');
+    expect(todayIso(new Date('2026-10-25T05:00:00Z'))).toBe('2026-10-25');
+  });
+});
 
 @Component({
   imports: [DatePipe, CurrencyPipe],

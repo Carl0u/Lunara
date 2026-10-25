@@ -126,6 +126,7 @@
 | P-018 | 2026-10-24 | Días cerrados | — | **[POSPUESTA, ver D-036]** |
 | P-019 | 2026-10-24 | ~~Servicio "Valoración / primera consulta"~~ | — | **[RECHAZADA por Carlos]** |
 | P-020 | 2026-10-24 | Nueva firma si cambian los antecedentes | — | **[CONFIRMADA como D-052]** |
+| P-021 | 2026-10-24 | Cuando haya una versión nueva publicada, mostrar un aviso "Hay una versión nueva" con un botón **Actualizar**, en lugar de esperar a que la odontóloga recargue dos veces. | El service worker de la PWA usa la versión anterior hasta la siguiente carga (verificado en la demo publicada). | Esperando a Carlos |
 
 ## Preguntas abiertas (Q-)
 
@@ -171,6 +172,7 @@
 - L-010 · 2026-10-24 · `supabase gen types` marca como obligatorios y no nulos todos los argumentos de una función SQL; pasar `null` no compila → A un argumento opcional de una función SQL darle `default null` y no enviarlo desde TypeScript.
 - L-011 · 2026-10-24 · Las capturas por elemento (`locator.screenshot`) dentro de `<main>` con scroll propio recortan la barra de navegación y engañaron con un texto "cortado" que no lo estaba → Para revisar la navegación o el diseño general, usar capturas de la ventana completa; las de elemento sirven solo para el contenido de esa sección. Además, revisar a ojo las capturas de celular: las pruebas no detectan controles angostos que cortan su texto.
 - L-012 · 2026-10-24 · Un `getByText(/^N° \d+$/)` no encontró el badge porque el marcado deja espacios alrededor del texto → En las e2e, para textos que vienen de la plantilla, usar `data-testid` con `toHaveText(/…/)` o una regex sin `^` ni `$`.
+- L-014 · 2026-10-24 · Tras un despliegue, la demo publicada siguió mostrando la versión anterior: la servía el service worker de la PWA → Al revisar un despliegue, recargar una vez antes de concluir que algo falta (o comprobar el código nuevo en los archivos de `ngsw.json`).
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones

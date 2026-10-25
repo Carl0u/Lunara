@@ -123,6 +123,29 @@ test.describe('panel acoplado (iPad horizontal y PC, D-059)', () => {
   });
 });
 
+test('anchos intermedios (iPad vertical a horizontal): la página no se desborda y los dientes miden 44 px o más', async ({
+  page,
+  browserName,
+  isMobile,
+}) => {
+  test.skip(browserName !== 'chromium' || isMobile, 'Recorre los anchos desde el proyecto de escritorio');
+  await abrirOdontograma(page, 'Odontograma anchos');
+
+  for (const width of [768, 834, 1024, 1194]) {
+    await page.setViewportSize({ width, height: 1024 });
+    await expect(diente(page, 16)).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, `desbordamiento a ${width} px`).toBeLessThanOrEqual(0);
+    const caja = await diente(page, 16).boundingBox();
+    expect(caja?.width ?? 0, `ancho del diente a ${width} px`).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
+    expect(caja?.height ?? 0, `alto del diente a ${width} px`).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
+    if (width === 834) {
+      await page.locator('#odontograma-titulo').scrollIntoViewIfNeeded();
+      await page.screenshot({ path: 'test-results/capturas/ipad-vertical-odontograma.png' });
+    }
+  }
+});
+
 test.describe('teclado y lector de pantalla', () => {
   test('con teclado: Enter abre el diente, Escape cierra y el foco vuelve al diente', async ({ page, isMobile }) => {
     test.skip(isMobile, 'Prueba de teclado físico');

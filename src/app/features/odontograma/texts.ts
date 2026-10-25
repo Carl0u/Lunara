@@ -7,6 +7,7 @@ export const ODONTOGRAM_TEXTS = {
   loadError: 'No se pudo cargar el odontograma. Revisa tu conexión e inténtalo de nuevo.',
   retry: 'Reintentar',
   hint: 'Toca un diente para marcarlo.',
+  scrollHint: 'Desliza de lado para ver todos los dientes, o gira la pantalla para verlos juntos.',
   vestibular: 'VESTIBULAR',
   lingual: 'LINGUAL',
   legendTitle: 'Simbología del odontograma',

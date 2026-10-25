@@ -238,4 +238,8 @@
   - Panel acoplado fijo al borde inferior desde 1024 px, sin velo; al abrirlo, el odontograma sube bajo el encabezado y la paleta pasa a mosaicos. Por debajo de 1024 px sigue la hoja modal.
   - Accesibilidad: foco al título al abrir, foco atrapado en la hoja, retorno del foco al diente, foco visible en los dientes y nombres "Endodoncia, por hacer/realizado".
   - Avisos siempre con el diente y aviso de prótesis debajo del dibujo.
-  - Pruebas: 93 unitarias, 85 pgTAP y 77 e2e. El detector de diseño quedó limpio en el odontograma. Pendiente: iPad vertical (`adapt`).
+  - Pruebas: 93 unitarias, 85 pgTAP y 77 e2e. El detector de diseño quedó limpio en el odontograma.
+- **2026-10-25:** iPad vertical (`/impeccable adapt`). Con eso quedan resueltos los 3 P1 de la crítica.
+  - `min-w-0` en la columna de contenido del marco: la página ya no se desborda entre 768 y 1023 px.
+  - El odontograma tiene un ancho mínimo de 812 px, así que el área táctil de cada diente es de 44 px o más en todos los anchos. Por debajo de 1024 px se desplaza dentro de su tarjeta, con el aviso "Desliza de lado… o gira la pantalla".
+  - Nueva e2e que recorre 768, 834, 1024 y 1194 px; 78 e2e en total.

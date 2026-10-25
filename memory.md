@@ -6,7 +6,8 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0, T1 y T2 hechos.** Siguiente: T3 (primer despliegue: Supabase en la nube y Cloudflare Pages).
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0, T1 y T2 hechos.** T3 a medias: Supabase en la nube listo; falta Cloudflare Pages.
+- **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
 - **Última actualización:** 2026-10-24.
@@ -168,3 +169,8 @@
   - Seed ficticio: 2 usuarias y los 8 servicios.
   - Ingreso con usuario → `<usuario>@usuarios.lunara.invalid`, registro público cerrado, contraseña de 8 caracteres o más, sesión persistente, encabezado con la usuaria y "Cerrar sesión".
   - Pruebas: 19 pgTAP, 23 unitarias, 27 e2e.
+- **2026-10-24:** D-047 a D-049 (contraseñas con mayúscula, minúscula, número y símbolo; bundle de 700 kB; repo público con los datos de la clínica). T3, parte Supabase:
+  - Carlos creó el proyecto y corrió `link`, `db push` y `config push` (solo Auth).
+  - Creó las 2 usuarias en el panel y corrió `supabase/datos-iniciales-nube.sql`.
+  - Verificado por la API: registro cerrado, ingreso con contraseña activo y tablas inaccesibles sin sesión.
+  - El build de producción apunta a la nube; `npm run start:nube` la prueba en local.

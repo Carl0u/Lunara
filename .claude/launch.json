@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start"],
       "port": 4200
+    },
+    {
+      "name": "lunara-nube",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start:nube"],
+      "port": 4400
     }
   ]
 }

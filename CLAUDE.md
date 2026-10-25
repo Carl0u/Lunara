@@ -44,7 +44,8 @@ Desarrollador y dueño del código: Carlos (una sola persona, en horas libres). 
 
 | Para qué | Comando |
 |---|---|
-| Servidor local | `npm start` |
+| Servidor local | `npm start` (base local) · `npm run start:nube` (puerto 4400, contra el proyecto en la nube) |
+| Migraciones a la nube | `npx supabase db push` (proyecto `zbspbiqsdarfkiyvusnt`; pide la contraseña de la base, así que lo corre Carlos) |
 | Supabase local | `npx supabase start` / `npm run db:reset` (requieren Docker Desktop abierto). Studio: http://127.0.0.1:54323 |
 | Tipos de la base | `npm run db:types` (después de cada migración; genera `src/app/core/database.types.ts`) |
 | Lint | `npm run lint` (incluye `e2e/`) |

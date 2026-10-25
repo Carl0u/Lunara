@@ -1,6 +1,19 @@
-import { DatePipe } from '@angular/common';
-import { Component, computed, effect, input, output, signal, untracked } from '@angular/core';
-import { describeMarca } from './describe';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { describeMarca, nombreOpcion } from './describe';
 import { facePaths } from './geometry';
 import { colorDe, SIMBOLOS_DE_CARA } from './marks';
 import type { Marca, NuevaMarca } from './models';
@@ -11,21 +24,39 @@ import { ODONTOGRAM_TEXTS } from './texts';
 
 const BIG = 160;
 const BIG_PAD = 10;
+const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+interface OpcionVista extends OpcionPaleta {
+  /** Nombre visible, como en la leyenda del Word. */
+  readonly nombre: string;
+  /** "Endodoncia, por hacer": rojo y azul no se distinguen solo por el color (WCAG 1.4.1). */
+  readonly ariaLabel: string;
+}
+
+function vista(opcion: OpcionPaleta): OpcionVista {
+  return { ...opcion, nombre: ODONTOGRAM_TEXTS.symbols[opcion.simbolo], ariaLabel: nombreOpcion(opcion) };
+}
 
 /**
- * Panel de un diente (RF-37): caras para tocar en grande o con botones V·M·O·D·L, la paleta de la
- * leyenda en sus dos colores y las marcas del diente con "Anular". Se queda abierto para seguir marcando.
+ * Panel de un diente (RF-37, D-058, D-059). Acoplado bajo el odontograma en iPad horizontal y PC
+ * (sin velo: tocar otro diente lo cambia) o como hoja modal en celular e iPad vertical.
+ * Caras para tocar en grande o con botones V·M·O·D·L, la paleta de la leyenda en sus dos colores y
+ * las marcas del diente con "Anular".
  */
 @Component({
   selector: 'app-tooth-panel',
-  imports: [SymbolIcon, DatePipe],
+  imports: [SymbolIcon, DatePipe, NgTemplateOutlet],
   templateUrl: './tooth-panel.html',
   host: { '(document:keydown.escape)': 'closed.emit()' },
 })
 export class ToothPanel {
+  private readonly injector = inject(Injector);
+
   readonly diente = input.required<number>();
   readonly marcas = input.required<readonly Marca[]>();
   readonly busy = input(false);
+  /** Acoplado bajo el odontograma (pantallas de 1024 px o más) o como hoja modal. */
+  readonly docked = input(false);
 
   readonly marked = output<NuevaMarca[]>();
   readonly annulled = output<Marca>();
@@ -33,11 +64,16 @@ export class ToothPanel {
   readonly closed = output();
 
   protected readonly texts = ODONTOGRAM_TEXTS;
-  /** Rojo y azul intercalados para la grilla de dos columnas (rojo a la izquierda). */
-  protected readonly paleta = PALETA_ROJO.flatMap((rojo, i) => [rojo, PALETA_AZUL[i]]);
-  protected readonly otra = PALETA_OTRA;
+  protected readonly rojo = PALETA_ROJO.map(vista);
+  protected readonly azul = PALETA_AZUL.map(vista);
+  protected readonly otra = PALETA_OTRA.map(vista);
+  /** Rojo y azul intercalados para la grilla de dos columnas de la hoja (rojo a la izquierda). */
+  protected readonly paleta = this.rojo.flatMap((rojo, i) => [rojo, this.azul[i]]);
   protected readonly viewBox = `0 0 ${BIG + 2 * BIG_PAD} ${BIG + 2 * BIG_PAD}`;
   protected readonly caras = signal<Cara[]>([]);
+
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
 
   private readonly temporal = computed(() => filaDe(this.diente())?.temporal ?? false);
 
@@ -87,11 +123,33 @@ export class ToothPanel {
   );
 
   constructor() {
-    // Al cambiar de diente se empieza sin caras elegidas
+    // Al cambiar de diente: sin caras elegidas y el foco en el título del panel (lector de pantalla)
     effect(() => {
       this.diente();
-      untracked(() => this.caras.set([]));
+      untracked(() => {
+        this.caras.set([]);
+        afterNextRender(() => this.heading().nativeElement.focus({ preventScroll: true }), {
+          injector: this.injector,
+        });
+      });
     });
+  }
+
+  /** En la hoja modal, Tab y Mayús+Tab no salen del panel. */
+  protected trapFocus(event: KeyboardEvent): void {
+    if (this.docked() || event.key !== 'Tab') return;
+    const focusable = Array.from(this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE));
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const active = document.activeElement;
+    if (event.shiftKey && (active === first || active === this.heading().nativeElement)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   protected toggleCara(cara: Cara): void {

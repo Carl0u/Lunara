@@ -1,5 +1,19 @@
-import { Component, computed, DestroyRef, effect, inject, input, signal, untracked } from '@angular/core';
-import { describeCaras, describeMarca } from './describe';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
+import { injectMediaQuery, prefersReducedMotion } from '../../shared/media-query';
+import { describeCaras, describeConDiente } from './describe';
 import { marcasVigentes } from './marks';
 import type { Marca, NuevaMarca, RegistroOdontograma } from './models';
 import { OdontogramChart } from './odontogram-chart';
@@ -11,6 +25,8 @@ import { ToothPanel } from './tooth-panel';
 
 /** Cuánto se ve el aviso con "Deshacer". */
 const TOAST_MS = 8000;
+/** Desde este ancho el panel se acopla bajo el odontograma (iPad horizontal y PC, D-059). */
+const DOCKED_QUERY = '(min-width: 1024px)';
 
 interface Toast {
   readonly message: string;
@@ -25,10 +41,13 @@ interface Toast {
 })
 export class Odontogram {
   private readonly service = inject(OdontogramService);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly pacienteId = input.required<string>();
 
   protected readonly texts = ODONTOGRAM_TEXTS;
+  protected readonly docked = injectMediaQuery(DOCKED_QUERY);
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   private readonly registros = signal<RegistroOdontograma[]>([]);
   protected readonly marcas = computed(() => marcasVigentes(this.registros()));
@@ -44,7 +63,10 @@ export class Odontogram {
     const r = this.range();
     return r ? ODONTOGRAM_TEXTS.range.prompt(ODONTOGRAM_TEXTS.symbols[r.opcion.simbolo], r.desde) : null;
   });
+  /** Con el panel acoplado abierto, su paleta ya muestra los símbolos: la leyenda se oculta para ganar alto. */
+  protected readonly showLegend = computed(() => !(this.docked() && this.selectedTooth() !== null));
 
+  private readonly chartArea = viewChild<ElementRef<HTMLElement>>('chartArea');
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -68,7 +90,9 @@ export class Odontogram {
   protected onToothTap(diente: number): void {
     const r = this.range();
     if (!r) {
+      const opening = this.selectedTooth() === null;
       this.selectedTooth.set(diente);
+      if (opening && this.docked()) this.bringChartIntoView();
       return;
     }
     if (diente === r.desde || filaDe(diente)?.fila !== filaDe(r.desde)?.fila) {
@@ -80,6 +104,13 @@ export class Odontogram {
     void this.mark([{ diente: r.desde, dienteHasta: diente, simbolo: r.opcion.simbolo, estado: r.opcion.estado }]);
   }
 
+  /** Cierra el panel y devuelve el foco al diente que estaba abierto (teclado y lector de pantalla). */
+  protected closePanel(): void {
+    const diente = this.selectedTooth();
+    this.selectedTooth.set(null);
+    if (diente !== null) this.focusTooth(diente);
+  }
+
   protected onRangeStarted(opcion: OpcionPaleta): void {
     const desde = this.selectedTooth();
     if (desde === null) return;
@@ -89,20 +120,22 @@ export class Odontogram {
   }
 
   protected cancelRange(): void {
+    const desde = this.range()?.desde;
     this.range.set(null);
     this.rangeError.set(false);
+    if (desde !== undefined) this.focusTooth(desde);
   }
 
   protected async mark(nuevas: NuevaMarca[]): Promise<void> {
     if (this.busy() || nuevas.length === 0) return;
     await this.run(async () => {
-      const creadas = await this.service.mark(this.pacienteId(), nuevas);
+      const creadas = (await this.service.mark(this.pacienteId(), nuevas)) as Marca[];
       this.add(creadas);
-      const primera = creadas[0] as Marca;
+      const primera = creadas[0];
       const caras = creadas.map((c) => c.cara).filter((c) => c !== null);
-      const descripcion = primera.cara ? describeCaras(primera, caras) : `${describeMarca(primera)} · ${primera.diente}`;
+      const descripcion = primera.cara ? describeCaras(primera, caras) : describeConDiente(primera);
       this.showToast(ODONTOGRAM_TEXTS.toast.marked(descripcion), async () => {
-        this.add(await this.service.annul(this.pacienteId(), creadas as Marca[]));
+        this.add(await this.service.annul(this.pacienteId(), creadas));
       });
     });
   }
@@ -112,13 +145,12 @@ export class Odontogram {
     if (this.busy()) return;
     await this.run(async () => {
       this.add(await this.service.annul(this.pacienteId(), [marca]));
-      this.showToast(ODONTOGRAM_TEXTS.toast.annulled(describeMarca(marca)), async () => {
-        const { diente, simbolo } = marca;
+      this.showToast(ODONTOGRAM_TEXTS.toast.annulled(describeConDiente(marca)), async () => {
         this.add(
           await this.service.mark(this.pacienteId(), [
             {
-              diente,
-              simbolo,
+              diente: marca.diente,
+              simbolo: marca.simbolo,
               cara: marca.cara ?? undefined,
               estado: marca.estado ?? undefined,
               dienteHasta: marca.dienteHasta ?? undefined,
@@ -132,12 +164,38 @@ export class Odontogram {
   protected async undo(): Promise<void> {
     const action = this.toast()?.undo;
     this.hideToast();
-    if (action) await this.run(action);
+    if (!action) return;
+    await this.run(async () => {
+      await action();
+      this.showToast(ODONTOGRAM_TEXTS.toast.undone, null);
+    });
   }
 
   protected hideToast(): void {
     clearTimeout(this.toastTimer);
     this.toast.set(null);
+  }
+
+  /** Lleva el odontograma justo bajo el encabezado para que conviva con el panel acoplado. */
+  private bringChartIntoView(): void {
+    afterNextRender(
+      () =>
+        this.chartArea()?.nativeElement.scrollIntoView({
+          block: 'start',
+          behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+        }),
+      { injector: this.injector },
+    );
+  }
+
+  private focusTooth(diente: number): void {
+    afterNextRender(
+      () =>
+        this.host.nativeElement
+          .querySelector<SVGElement>(`[data-diente="${diente}"]`)
+          ?.focus({ preventScroll: true }),
+      { injector: this.injector },
+    );
   }
 
   private add(nuevos: RegistroOdontograma[]): void {

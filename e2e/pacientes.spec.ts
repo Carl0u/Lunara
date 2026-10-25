@@ -86,8 +86,11 @@ test('no deja registrar un documento repetido y muestra quién lo tiene', async 
 
 test('lista y busca pacientes; a un bebé le muestra la edad en meses', async ({ page }, testInfo) => {
   await abrirPacientes(page);
-  await expect(page.getByRole('link', { name: /Prueba Uno, María José/ })).toBeVisible();
+  // La lista inicial muestra 50 por apellido; con muchos pacientes de pruebas anteriores se busca
+  await expect(page.getByRole('list', { name: 'Pacientes' }).getByRole('link').first()).toBeVisible();
   await revisarDiseno(page, 'pacientes', testInfo.project.name);
+  await buscar(page, 'prueba uno');
+  await expect(page.getByRole('link', { name: /Prueba Uno, María José/ })).toBeVisible();
 
   await buscar(page, 'sofia prueba tres');
   const sofia = page.getByRole('link', { name: /Prueba Tres, Sofía/ });

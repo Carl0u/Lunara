@@ -56,6 +56,20 @@ describe('ToothPanel', () => {
     expect(marked).toEqual([[{ diente: 46, simbolo: 'corona', estado: 'realizado' }]]);
   });
 
+  it('cada opción de la paleta nombra su estado, no solo su color (lector de pantalla)', async () => {
+    const { element } = await render(46);
+    const label = (id: string) => element.querySelector(`[data-opcion="${id}"]`)?.getAttribute('aria-label');
+    expect(label('endodoncia-por_hacer')).toBe('Endodoncia, por hacer');
+    expect(label('endodoncia-realizado')).toBe('Endodoncia, realizado');
+    expect(label('caries')).toBe('Caries');
+  });
+
+  it('al abrir, el foco va al título del panel', async () => {
+    const { fixture, element } = await render(46);
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(element.querySelector('#panel-diente-titulo'));
+  });
+
   it('la prótesis fija pide el diente final en lugar de marcar', async () => {
     const { marked, ranges, click } = await render(14);
     await click('[data-opcion="protesis_fija-por_hacer"]');

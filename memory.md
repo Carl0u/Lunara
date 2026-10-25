@@ -108,6 +108,7 @@
 - **Ajustes de dibujo:** todos los dientes del mismo tamaño (en la imagen del Word, 27-28, 37-38, 65 y 75 se ven estirados), temporales alineados bajo sus permanentes y prótesis dibujadas en una franja del lado de la oclusión.
 - **Ubicación:** va en la pestaña "Historia clínica" de la ficha; T7 agrega el resto de la historia alrededor.
 - Fuentes: [ayuda de Dentalink](https://intercom.help/softwaredentalink/es/articles/9493218-como-usar-el-odontograma) y [manual de Open Dental](https://opendental.com/manual/entertreatment.html). | Carlos aprobó el plan y delegó el criterio clínico (D-046) |
+| D-059 | 2026-10-25 | Tras la crítica de diseño (`/impeccable critique`, 26/40), el panel del diente pasa a estar **acoplado junto al odontograma** en iPad horizontal, sin velo: tocar otro diente cambia el panel. Se mantiene el orden diente → cara → símbolo (no se adopta la "paleta fija primero"). Alcance inmediato: solo los 3 problemas P1 (panel acoplado, accesibilidad del odontograma y desbordamiento en iPad vertical); formularios y orden de la ficha quedan para después de T7. | Carlos |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -181,6 +182,7 @@
 - L-012 · 2026-10-24 · Un `getByText(/^N° \d+$/)` no encontró el badge porque el marcado deja espacios alrededor del texto → En las e2e, para textos que vienen de la plantilla, usar `data-testid` con `toHaveText(/…/)` o una regex sin `^` ni `$`.
 - L-014 · 2026-10-24 · Tras un despliegue, la demo publicada siguió mostrando la versión anterior: la servía el service worker de la PWA → Al revisar un despliegue, recargar una vez antes de concluir que algo falta (o comprobar el código nuevo en los archivos de `ngsw.json`).
 - L-015 · 2026-10-25 · Figuras SVG dentro de un `ng-template` (fuera de un `<svg>`) se crean como HTML y no se dibujan → Escribirlas como `<svg:path>`, `<svg:circle>`, `<svg:rect>`. Y si una pantalla limita el ancho (`max-w-3xl`), revisar que el odontograma conserve dientes de 44 px o más en el iPad.
+- L-016 · 2026-10-25 · La variable de un `ng-template` (`let-opcion`) no tiene tipo y el build estricto falló al indexar `texts.symbols[opcion.simbolo]` → En plantillas reutilizables, pasar los textos ya calculados en el objeto (por ejemplo, `opcion.nombre`) en vez de indexar dentro de la plantilla. Y las e2e no deben depender de que la base local esté vacía (la lista muestra 50): buscar el registro en vez de esperarlo en la lista inicial.
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
@@ -228,3 +230,12 @@
   - Migración `odontograma_registro`, solo inserción, con anulación (`anula_a`) y validaciones de diente FDI, cara, estado y prótesis en una misma fila; 20 pgTAP nuevas (85 en total).
   - Odontograma SVG fiel al Word, panel del diente, paleta de la leyenda, anular y deshacer.
   - Pruebas: 89 unitarias y 70 e2e, incluido el criterio de aceptación (caries, obturación, extracción y corona en 3 toques o menos).
+- **2026-10-25:** Crítica de diseño de toda la interfaz con `/impeccable critique`, en dos evaluaciones aisladas: 26/40 ("Aceptable").
+  - P1: desbordamiento de 134-200 px en iPad vertical (`shell.html` sin `min-w-0`), panel del diente modal que tapa el odontograma, y huecos de foco y lector de pantalla.
+  - P2: formularios (errores sin marcar, pérdida de datos, sin confirmación al registrar) y orden de la ficha (abre en Datos).
+  - Informe en `.impeccable/critique/`. Carlos eligió D-059.
+- **2026-10-25:** D-059 implementado.
+  - Panel acoplado fijo al borde inferior desde 1024 px, sin velo; al abrirlo, el odontograma sube bajo el encabezado y la paleta pasa a mosaicos. Por debajo de 1024 px sigue la hoja modal.
+  - Accesibilidad: foco al título al abrir, foco atrapado en la hoja, retorno del foco al diente, foco visible en los dientes y nombres "Endodoncia, por hacer/realizado".
+  - Avisos siempre con el diente y aviso de prótesis debajo del dibujo.
+  - Pruebas: 93 unitarias, 85 pgTAP y 77 e2e. El detector de diseño quedó limpio en el odontograma. Pendiente: iPad vertical (`adapt`).

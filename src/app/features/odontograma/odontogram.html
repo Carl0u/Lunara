@@ -15,6 +15,16 @@
       </div>
     }
     @case ('ready') {
+      <!-- scroll-mt: al acoplar el panel, el odontograma queda justo bajo el encabezado de la app -->
+      <div #chartArea class="mt-3 scroll-mt-2">
+        <app-odontogram-chart
+          [marcas]="marcas()"
+          [selected]="highlighted()"
+          [showLegend]="showLegend()"
+          (toothTap)="onToothTap($event)"
+        />
+      </div>
+      <!-- Debajo del dibujo: aparecer aquí no mueve los dientes que hay que tocar -->
       @if (rangePrompt(); as prompt) {
         <div
           role="status"
@@ -29,9 +39,6 @@
           <button type="button" class="btn-secondary" (click)="cancelRange()">{{ texts.range.cancel }}</button>
         </div>
       }
-      <div class="mt-3">
-        <app-odontogram-chart [marcas]="marcas()" [selected]="highlighted()" (toothTap)="onToothTap($event)" />
-      </div>
     }
   }
 </section>
@@ -41,18 +48,23 @@
     [diente]="diente"
     [marcas]="marcas()"
     [busy]="busy()"
+    [docked]="docked()"
     (marked)="mark($event)"
     (annulled)="annul($event)"
     (rangeStarted)="onRangeStarted($event)"
-    (closed)="selectedTooth.set(null)"
+    (closed)="closePanel()"
   />
+  @if (docked()) {
+    <!-- Espacio para que el final de la página pueda subir por encima del panel acoplado -->
+    <div class="h-72" aria-hidden="true"></div>
+  }
 }
 
 @if (toast(); as t) {
   <!-- Arriba, sobre el aviso de demo: así no tapa la paleta ni la lista de marcas del panel -->
   <div
     role="status"
-    class="fixed inset-x-4 top-[max(0.25rem,env(safe-area-inset-top))] z-[60] mx-auto flex max-w-lg items-center gap-3 rounded-xl bg-stone-900 px-4 py-1 text-white shadow-lg"
+    class="fixed inset-x-4 top-[max(0.25rem,env(safe-area-inset-top))] z-[60] mx-auto flex max-w-lg items-center gap-3 rounded-xl bg-stone-900 px-4 py-1.5 text-white shadow-lg"
   >
     <p class="flex-1 text-sm">{{ t.message }}</p>
     @if (t.undo) {

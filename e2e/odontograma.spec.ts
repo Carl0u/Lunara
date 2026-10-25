@@ -16,7 +16,8 @@ async function abrirOdontograma(page: Page, etiqueta: string): Promise<void> {
 
 const diente = (page: Page, n: number) => page.locator(`[data-diente="${n}"]`);
 const cara = (page: Page, n: number, nombre: string) => diente(page, n).locator(`path[data-cara="${nombre}"]`);
-const panel = (page: Page) => page.getByRole('dialog');
+/** Acoplado (región) desde 1024 px de ancho; hoja modal (diálogo) en celular e iPad vertical. */
+const panel = (page: Page) => page.getByTestId('panel-diente');
 const opcion = (page: Page, id: string) => panel(page).locator(`[data-opcion="${id}"]`);
 
 test('marca caries (rojo), obturación (azul), extracción indicada y corona, cada una en 3 toques o menos', async ({
@@ -90,7 +91,72 @@ test('varias caras a la vez (MOD), deshacer y anular sin borrar', async ({ page 
   await opcion(page, 'endodoncia-realizado').click();
   await panel(page).getByRole('button', { name: /^Anular Endodoncia/ }).click();
   await expect(panel(page).getByText('Este diente no tiene marcas.')).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: 'Anulado: Endodoncia (realizado).' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Anulado: Endodoncia (realizado) en 36.' })).toBeVisible();
+});
+
+test.describe('panel acoplado (iPad horizontal y PC, D-059)', () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 1024, 'Por debajo de 1024 px el panel es una hoja');
+
+  test('sin velo: tocar otro diente cambia el panel sin pasar por "Listo"', async ({ page, viewport }, testInfo) => {
+    await abrirOdontograma(page, 'Odontograma acoplado');
+
+    await diente(page, 16).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(panel(page).getByRole('heading', { name: 'Diente 16' })).toBeFocused();
+    await expect(diente(page, 18)).toBeInViewport();
+    if ((viewport?.height ?? 0) >= 800) {
+      // En el iPad horizontal el odontograma completo queda por encima del panel acoplado
+      await page.waitForTimeout(600);
+      const fondoDelOdontograma = (await diente(page, 38).boundingBox())?.y ?? 0;
+      const altoDiente = (await diente(page, 38).boundingBox())?.height ?? 0;
+      const techoDelPanel = (await panel(page).boundingBox())?.y ?? 0;
+      expect(fondoDelOdontograma + altoDiente).toBeLessThanOrEqual(techoDelPanel);
+    }
+    await page.screenshot({ path: `test-results/capturas/${testInfo.project.name}-odontograma-acoplado.png` });
+
+    await diente(page, 26).click();
+    await expect(panel(page).getByRole('heading', { name: 'Diente 26' })).toBeVisible();
+    await panel(page).getByRole('button', { name: 'Cara mesial' }).click();
+    await opcion(page, 'obturado').click();
+    // La marca se ve en el dibujo al instante, con el panel abierto
+    await expect(cara(page, 26, 'mesial')).toHaveAttribute('fill', AZUL);
+  });
+});
+
+test.describe('teclado y lector de pantalla', () => {
+  test('con teclado: Enter abre el diente, Escape cierra y el foco vuelve al diente', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Prueba de teclado físico');
+    await abrirOdontograma(page, 'Odontograma teclado');
+
+    await diente(page, 11).focus();
+    await page.keyboard.press('Enter');
+    await expect(panel(page).getByRole('heading', { name: 'Diente 11' })).toBeFocused();
+
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toHaveCount(0);
+    await expect(diente(page, 11)).toBeFocused();
+  });
+
+  test('la paleta nombra el estado además del color', async ({ page }) => {
+    await abrirOdontograma(page, 'Odontograma nombres');
+    await diente(page, 46).click();
+
+    await expect(panel(page).getByRole('button', { name: 'Endodoncia, por hacer' })).toBeVisible();
+    await expect(panel(page).getByRole('button', { name: 'Endodoncia, realizado' })).toBeVisible();
+  });
+
+  test('en la hoja modal (celular) Tab no sale del panel', async ({ page, viewport }) => {
+    test.skip((viewport?.width ?? 0) >= 1024, 'Desde 1024 px el panel no es modal');
+    await abrirOdontograma(page, 'Odontograma foco');
+    await diente(page, 21).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+
+    for (let i = 0; i < 40; i++) await page.keyboard.press('Tab');
+    const dentroDelPanel = await page.evaluate(() =>
+      document.querySelector('[data-testid="panel-diente"]')?.contains(document.activeElement),
+    );
+    expect(dentroDelPanel).toBe(true);
+  });
 });
 
 test('prótesis fija: pilar inicial → símbolo → pilar final, en la misma fila', async ({ page }) => {

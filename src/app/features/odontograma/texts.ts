@@ -37,6 +37,7 @@ export const ODONTOGRAM_TEXTS = {
     marked: (descripcion: string) => `${descripcion}.`,
     annulled: (descripcion: string) => `Anulado: ${descripcion}.`,
     undo: 'Deshacer',
+    undone: 'Se deshizo el cambio.',
     error: 'No se pudo guardar la marca. Revisa tu conexión e inténtalo de nuevo.',
   },
   symbols: {

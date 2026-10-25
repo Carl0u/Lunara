@@ -61,11 +61,20 @@ function enElDiente(marcas: readonly Marca[], diente: number): Marca[] {
   selector: 'app-odontogram-chart',
   imports: [NgTemplateOutlet, SymbolIcon],
   templateUrl: './odontogram-chart.html',
+  // Foco visible en los dientes para quien usa teclado: el borde del área táctil se marca
+  styles: `
+    [data-diente]:focus-visible > rect:first-child {
+      stroke: var(--color-brand-700);
+      stroke-width: 3;
+      fill: var(--color-brand-50);
+    }
+  `,
 })
 export class OdontogramChart {
   readonly marcas = input.required<readonly Marca[]>();
   /** Diente abierto en el panel o pilar inicial de una prótesis. */
   readonly selected = input<number | null>(null);
+  readonly showLegend = input(true);
   readonly toothTap = output<number>();
 
   protected readonly texts = ODONTOGRAM_TEXTS;

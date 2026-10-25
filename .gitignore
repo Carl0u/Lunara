@@ -39,10 +39,15 @@ testem.log
 /typings
 __screenshots__/
 
-# Secretos (nunca se versionan)
+# Secretos (nunca se versionan): llaves, contraseñas y tokens van en .env.local
 .env
 .env.local
 .env.*.local
+# Firma electrónica del SRI (fase 3) y certificados: solo cifrados en el servidor
+*.p12
+*.pfx
+*.pem
+*.key
 
 # Playwright
 /test-results/

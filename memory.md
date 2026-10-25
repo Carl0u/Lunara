@@ -82,6 +82,8 @@
 | D-047 | 2026-10-24 | Contraseña de cada usuaria: **mínimo 8 caracteres, con mayúsculas, minúsculas, al menos un número y al menos un carácter especial**. Se configura en Supabase Auth: `minimum_password_length = 8` y `password_requirements = "lower_upper_letters_digits_symbols"`. También hay que aplicarlo en el proyecto en la nube (T3). Supabase solo reconoce como especiales los símbolos del teclado inglés: la ñ, ¿ y ¡ no cuentan, y conviene decirlo en la pantalla de contraseñas (F2). | Carlos (el número lo aceptó al cerrar Q-020) |
 | D-048 | 2026-10-24 | Presupuesto del bundle inicial: aviso a los 700 kB y error a 1 MB (antes 500 kB y 1 MB). supabase-js va en el bundle inicial porque la sesión se recupera al arrancar (D-040); cada pantalla y `pdfmake` se cargan aparte, cuando se usan. | Carlos delegó la decisión en Claude |
 | D-049 | 2026-10-24 | El repo `Carl0u/Lunara` queda **público**, como portafolio de Carlos, **con los datos de la clínica completos**. Cierra Q-019. | Carlos |
+| D-050 | 2026-10-24 | **Un solo proyecto en la nube** (`lunara-demo`), sin un segundo proyecto de desarrollo. El desarrollo y las pruebas (pgTAP y e2e) siguen en Supabase local con Docker; la nube se revisa con `npm run start:nube` y desde supabase.com. | Carlos |
+| D-051 | 2026-10-24 | **Ningún dato sensible en el repo:** llaves secretas y service_role, contraseñas de la base y de las usuarias de la nube, tokens (WhatsApp) y la firma `.p12` van en `.env.local` o en los secretos de Supabase, que están en `.gitignore`. Lo que sí se versiona, porque es público por diseño: la URL y la llave publicable del proyecto, y las contraseñas del seed, que solo sirven en Supabase local. | Carlos |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -174,3 +176,4 @@
   - Creó las 2 usuarias en el panel y corrió `supabase/datos-iniciales-nube.sql`.
   - Verificado por la API: registro cerrado, ingreso con contraseña activo y tablas inaccesibles sin sesión.
   - El build de producción apunta a la nube; `npm run start:nube` la prueba en local.
+- **2026-10-24:** Se evaluó desarrollar sin Docker. `supabase db query --linked` funciona sin Docker, pero un `db reset` desde cero necesitaría un segundo proyecto. Carlos decide mantener Docker para las pruebas (D-050). Se revisó el historial de git y no tiene secretos; `.gitignore` ahora cubre los certificados (D-051).

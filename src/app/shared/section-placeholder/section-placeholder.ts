@@ -9,7 +9,7 @@ import { SECTION_PLACEHOLDER_TEXTS } from './texts';
   selector: 'app-section-placeholder',
   template: `
     @if (heading(); as title) {
-      <h1 class="text-2xl font-semibold text-stone-900">{{ title }}</h1>
+      <h1 class="text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">{{ title }}</h1>
     }
     <p class="mt-2 text-stone-600">{{ texts.underConstruction }}</p>
   `,

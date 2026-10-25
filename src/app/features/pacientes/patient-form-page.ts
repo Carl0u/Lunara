@@ -19,6 +19,7 @@ import {
   type PacienteExistente,
   type TipoDocumento,
 } from './models';
+import { REGISTERED_STATE } from './navigation-state';
 import { PatientError, PatientsService } from './patients-service';
 import { PATIENTS_TEXTS } from './texts';
 
@@ -76,7 +77,9 @@ export class PatientFormPage implements OnInit {
   protected readonly saveError = signal<SaveError | null>(null);
   protected readonly existing = signal<PacienteExistente | null>(null);
 
-  private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  private readonly values = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
   protected readonly tipoDocumento = computed(() => this.values().tipoDocumento ?? 'cedula');
   protected readonly age = computed(() => {
     const fecha = this.values().fechaNacimiento;
@@ -145,7 +148,10 @@ export class PatientFormPage implements OnInit {
       const id = this.id();
       const datos = this.toDatos();
       const saved = id ? await this.patients.update(id, datos) : await this.patients.create(datos);
-      await this.router.navigate(['/pacientes', saved.id]);
+      // Al registrar, la ficha recibe el aviso para sellar el N° de historia
+      await this.router.navigate(['/pacientes', saved.id], {
+        state: id ? undefined : { [REGISTERED_STATE]: true },
+      });
     } catch (error) {
       if (error instanceof PatientError && error.kind === 'duplicate') {
         this.saveError.set('duplicate');

@@ -24,7 +24,8 @@ import { ODONTOGRAM_TEXTS } from './texts';
 
 const BIG = 160;
 const BIG_PAD = 10;
-const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface OpcionVista extends OpcionPaleta {
   /** Nombre visible, como en la leyenda del Word. */
@@ -34,7 +35,11 @@ interface OpcionVista extends OpcionPaleta {
 }
 
 function vista(opcion: OpcionPaleta): OpcionVista {
-  return { ...opcion, nombre: ODONTOGRAM_TEXTS.symbols[opcion.simbolo], ariaLabel: nombreOpcion(opcion) };
+  return {
+    ...opcion,
+    nombre: ODONTOGRAM_TEXTS.symbols[opcion.simbolo],
+    ariaLabel: nombreOpcion(opcion),
+  };
 }
 
 /**
@@ -48,6 +53,19 @@ function vista(opcion: OpcionPaleta): OpcionVista {
   imports: [SymbolIcon, DatePipe, NgTemplateOutlet],
   templateUrl: './tooth-panel.html',
   host: { '(document:keydown.escape)': 'closed.emit()' },
+  // La cara del diente grande se tiñe como tinta, igual que en el odontograma
+  styles: `
+    path[data-cara] {
+      transition:
+        fill 320ms var(--ease-llegada),
+        stroke-width 120ms ease-out;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      path[data-cara] {
+        transition: none;
+      }
+    }
+  `,
 })
 export class ToothPanel {
   private readonly injector = inject(Injector);
@@ -112,7 +130,9 @@ export class ToothPanel {
   protected readonly carasTexto = computed(() => {
     const elegidas = this.caras();
     return elegidas.length
-      ? CARAS.filter((c) => elegidas.includes(c)).map((c) => inicialCara(this.diente(), c)).join(' · ')
+      ? CARAS.filter((c) => elegidas.includes(c))
+          .map((c) => inicialCara(this.diente(), c))
+          .join(' · ')
       : ODONTOGRAM_TEXTS.panel.noFaces;
   });
 
@@ -138,7 +158,9 @@ export class ToothPanel {
   /** En la hoja modal, Tab y Mayús+Tab no salen del panel. */
   protected trapFocus(event: KeyboardEvent): void {
     if (this.docked() || event.key !== 'Tab') return;
-    const focusable = Array.from(this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE));
+    const focusable = Array.from(
+      this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE),
+    );
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -153,7 +175,9 @@ export class ToothPanel {
   }
 
   protected toggleCara(cara: Cara): void {
-    this.caras.update((caras) => (caras.includes(cara) ? caras.filter((c) => c !== cara) : [...caras, cara]));
+    this.caras.update((caras) =>
+      caras.includes(cara) ? caras.filter((c) => c !== cara) : [...caras, cara],
+    );
   }
 
   protected needsFaces(opcion: OpcionPaleta): boolean {

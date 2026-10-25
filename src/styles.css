@@ -14,6 +14,47 @@
   --color-brand-900: #4f3736;
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* Movimiento: llegadas que desaceleran con naturalidad; las salidas son inmediatas. */
+  --ease-llegada: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-subir: subir 260ms var(--ease-llegada);
+  --animate-bajar: bajar 220ms var(--ease-llegada);
+  --animate-aparecer: aparecer 180ms ease-out;
+  --animate-sello: sello 520ms var(--ease-llegada);
+
+  /* Panel acoplado, hoja del celular */
+  @keyframes subir {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  /* Avisos que llegan desde arriba */
+  @keyframes bajar {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+    }
+  }
+  /* El N° de historia cae como un sello sobre la ficha */
+  @keyframes sello {
+    0% {
+      opacity: 0;
+      transform: scale(1.7) rotate(-10deg);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(0.94) rotate(1deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
 }
 
 html {
@@ -27,6 +68,34 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Superficies del navegador en los colores de la clínica */
+::selection {
+  background-color: var(--color-brand-200);
+  color: var(--color-stone-900);
+}
+
+input,
+textarea {
+  caret-color: var(--color-brand-700);
+}
+
+input::placeholder,
+textarea::placeholder {
+  /* 4.5:1 sobre blanco */
+  color: var(--color-stone-500);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+}
+
+/* Cambio de pantalla: un fundido corto (View Transitions del router) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
 /* Piezas comunes de los formularios. Táctil: campos y botones de 44 px o más. */
 @layer components {
   .card {
@@ -38,10 +107,34 @@ body {
   .field-input {
     @apply mt-1 block min-h-12 w-full rounded-lg border border-stone-300 bg-white px-3 text-base focus:border-brand-600 focus:ring-2 focus:ring-brand-200 focus:outline-none disabled:bg-stone-100 disabled:text-stone-400;
   }
+  /* Grupo de campos de un formulario: título breve y más aire entre grupos que dentro */
+  .field-group-title {
+    @apply text-base font-semibold text-stone-900;
+  }
   .btn-primary {
-    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-brand-700 px-5 font-semibold text-white active:bg-brand-800 disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg bg-brand-700 px-5 font-semibold text-white transition-transform duration-100 active:scale-[0.98] active:bg-brand-800 disabled:opacity-60;
   }
   .btn-secondary {
-    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-700 active:bg-stone-100 disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-4 text-sm font-semibold text-stone-700 transition-transform duration-100 active:scale-[0.98] active:bg-stone-100 disabled:opacity-60;
+  }
+}
+
+/*
+ * Menos movimiento: sin desplazamientos ni escalas, pero los cambios de opacidad y color siguen
+ * confirmando cada acción.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .animate-subir,
+  .animate-bajar,
+  .animate-sello {
+    animation-name: aparecer;
+  }
+  .btn-primary,
+  .btn-secondary {
+    @apply active:scale-100;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

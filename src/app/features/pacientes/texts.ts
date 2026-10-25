@@ -6,8 +6,13 @@ export const PATIENTS_TEXTS = {
   searchLabel: 'Buscar paciente',
   searchPlaceholder: 'Nombre, apellido, cédula o celular',
   searching: 'Buscando…',
-  noResults: 'No se encontraron pacientes con esa búsqueda.',
+  noResults: (query: string) => `No encontramos pacientes con «${query}».`,
   emptyList: 'Todavía no hay pacientes registrados.',
+  registerFirst: 'Registrar el primer paciente',
+  registerNew: 'Registrar paciente',
+  count: (n: number) => (n === 1 ? '1 paciente' : `${n} pacientes`),
+  resultsCount: (n: number) => (n === 1 ? '1 resultado' : `${n} resultados`),
+  limited: (n: number) => `Mostrando los primeros ${n}. Busca para encontrar a otros.`,
   loadError: 'No se pudieron cargar los pacientes. Revisa tu conexión e inténtalo de nuevo.',
   retry: 'Reintentar',
   historyNumber: (numero: number) => `N° ${numero}`,
@@ -51,8 +56,14 @@ export const PATIENTS_TEXTS = {
     save: 'Guardar',
     saving: 'Guardando…',
     cancel: 'Cancelar',
+    groups: {
+      identificacion: 'Identificación',
+      contacto: 'Contacto',
+      otros: 'Otros datos',
+    },
     loading: 'Cargando…',
-    cedulaWarning: 'El dígito verificador de la cédula no cuadra. Revísala; igual puedes guardarla.',
+    cedulaWarning:
+      'El dígito verificador de la cédula no cuadra. Revísala; igual puedes guardarla.',
     errors: {
       required: 'Este campo es obligatorio.',
       cedulaFormat: 'La cédula tiene 10 dígitos.',
@@ -71,6 +82,7 @@ export const PATIENTS_TEXTS = {
     loadError: 'No se pudo cargar el paciente. Revisa tu conexión e inténtalo de nuevo.',
     back: 'Pacientes',
     edit: 'Editar datos',
+    registered: (numero: string) => `Paciente registrado · ${numero}`,
     tabsLabel: 'Secciones del paciente',
     tabs: {
       datos: 'Datos',

@@ -1,6 +1,9 @@
 <!-- Ancho para que el odontograma entre completo en el iPad horizontal con dientes de más de 44 px -->
 <div class="mx-auto flex max-w-5xl flex-col gap-4">
-  <a routerLink="/pacientes" class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-brand-700">
+  <a
+    routerLink="/pacientes"
+    class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-brand-700"
+  >
     <span aria-hidden="true">←</span> {{ texts.detail.back }}
   </a>
 
@@ -19,24 +22,46 @@
     }
     @case ('ready') {
       @if (header(); as h) {
-        <section class="card" [attr.aria-label]="texts.detail.title">
-          <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h1 class="text-2xl font-semibold text-stone-900">{{ h.name }}</h1>
-            <span
-              data-testid="numero-historia"
-              class="rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-800"
+        <!-- Una sola línea fuerte: quién es, su N° y su edad. Documento y celular viven en Datos -->
+        <header
+          class="flex flex-wrap items-center gap-x-3 gap-y-2"
+          [attr.aria-label]="texts.detail.title"
+        >
+          <h1 class="text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
+            {{ h.name }}
+          </h1>
+          <span
+            data-testid="numero-historia"
+            class="inline-block rounded-full bg-brand-700 px-3 py-1 text-sm font-semibold text-white tabular-nums"
+            [class.animate-sello]="registrado()"
+          >
+            {{ h.historyNumber }}
+          </span>
+          <span class="text-stone-600">{{ h.age }}</span>
+        </header>
+        @if (registrado()) {
+          <p
+            role="status"
+            class="animate-aparecer -mt-1 flex items-center gap-2 text-sm font-medium text-emerald-800"
+          >
+            <svg
+              viewBox="0 0 20 20"
+              class="size-5 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
             >
-              {{ h.historyNumber }}
-            </span>
-          </div>
-          <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-stone-600">
-            <span>{{ h.age }}</span>
-            <span>{{ h.document }}</span>
-            <span>{{ h.celular }}</span>
+              <path d="M4 10.5l4 4 8-9" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            {{ texts.detail.registered(h.historyNumber) }}
           </p>
-        </section>
+        }
 
-        <nav [attr.aria-label]="texts.detail.tabsLabel" class="overflow-x-auto border-b border-stone-200">
+        <nav
+          [attr.aria-label]="texts.detail.tabsLabel"
+          class="overflow-x-auto border-b border-stone-200"
+        >
           <ul class="flex min-w-max gap-1">
             @for (tab of tabs; track tab.path) {
               <li>

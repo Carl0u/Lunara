@@ -18,7 +18,9 @@
       </button>
     }
   </div>
-  <p class="mt-2 text-sm text-stone-600" data-testid="caras-elegidas">{{ texts.panel.faces }}: {{ carasTexto() }}</p>
+  <p class="mt-2 text-sm text-stone-600" data-testid="caras-elegidas">
+    {{ texts.panel.faces }}: {{ carasTexto() }}
+  </p>
 </ng-template>
 
 <!-- Marcas vigentes del diente, con quién y cuándo (sin depender de hover) -->
@@ -34,7 +36,12 @@
           <span class="min-w-0 flex-1">
             <span class="font-medium text-stone-900">{{ item.texto }}</span>
             <span class="block text-xs text-stone-500">
-              {{ texts.panel.by((item.marca.registradoEn | date: 'dd/MM/yyyy HH:mm') ?? '', item.marca.autora) }}
+              {{
+                texts.panel.by(
+                  (item.marca.registradoEn | date: 'dd/MM/yyyy HH:mm') ?? '',
+                  item.marca.autora
+                )
+              }}
             </span>
           </span>
           <button
@@ -74,15 +81,22 @@
     role="region"
     [attr.aria-labelledby]="'panel-diente-titulo'"
     data-testid="panel-diente"
-    class="fixed right-0 bottom-0 left-24 z-40 border-t border-stone-200 bg-white px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(28_25_23/0.25)]"
+    class="animate-subir fixed right-0 bottom-0 left-24 z-40 border-t border-stone-200 bg-white px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgb(28_25_23/0.25)]"
   >
     <div class="mx-auto grid max-w-5xl grid-cols-[17rem_1fr] gap-6">
       <div class="min-w-0">
         <div class="flex items-center justify-between gap-3">
-          <h2 #heading id="panel-diente-titulo" tabindex="-1" class="text-lg font-semibold text-stone-900 outline-none">
+          <h2
+            #heading
+            id="panel-diente-titulo"
+            tabindex="-1"
+            class="text-lg font-semibold text-stone-900 outline-none"
+          >
             {{ texts.tooth(diente()) }}
           </h2>
-          <button type="button" class="btn-secondary" (click)="closed.emit()">{{ texts.panel.done }}</button>
+          <button type="button" class="btn-secondary" (click)="closed.emit()">
+            {{ texts.panel.done }}
+          </button>
         </div>
         <div class="mt-2">
           <ng-container [ngTemplateOutlet]="faceRow" />
@@ -99,7 +113,10 @@
             <p class="text-xs font-semiboldtext-red-700">{{ texts.panel.pending }}</p>
             <div class="mt-1 grid grid-cols-4 gap-1.5">
               @for (opcion of rojo; track opcion.id) {
-                <ng-container [ngTemplateOutlet]="tile" [ngTemplateOutletContext]="{ $implicit: opcion }" />
+                <ng-container
+                  [ngTemplateOutlet]="tile"
+                  [ngTemplateOutletContext]="{ $implicit: opcion }"
+                />
               }
             </div>
           </div>
@@ -107,7 +124,10 @@
             <p class="text-xs font-semiboldtext-blue-700">{{ texts.panel.done_ }}</p>
             <div class="mt-1 grid grid-cols-4 gap-1.5">
               @for (opcion of azul; track opcion.id) {
-                <ng-container [ngTemplateOutlet]="tile" [ngTemplateOutletContext]="{ $implicit: opcion }" />
+                <ng-container
+                  [ngTemplateOutlet]="tile"
+                  [ngTemplateOutletContext]="{ $implicit: opcion }"
+                />
               }
             </div>
           </div>
@@ -115,7 +135,10 @@
             <p class="text-xs font-semiboldtext-stone-600">{{ texts.panel.other }}</p>
             <div class="mt-1 grid gap-1.5">
               @for (opcion of otra; track opcion.id) {
-                <ng-container [ngTemplateOutlet]="tile" [ngTemplateOutletContext]="{ $implicit: opcion }" />
+                <ng-container
+                  [ngTemplateOutlet]="tile"
+                  [ngTemplateOutletContext]="{ $implicit: opcion }"
+                />
               }
             </div>
           </div>
@@ -124,7 +147,11 @@
     </div>
   </section>
 } @else {
-  <div class="fixed inset-0 z-40 bg-stone-900/40" aria-hidden="true" (click)="closed.emit()"></div>
+  <div
+    class="animate-aparecer fixed inset-0 z-40 bg-stone-900/40"
+    aria-hidden="true"
+    (click)="closed.emit()"
+  ></div>
 
   <section
     #panel
@@ -133,13 +160,20 @@
     [attr.aria-labelledby]="'panel-diente-titulo'"
     data-testid="panel-diente"
     (keydown)="trapFocus($event)"
-    class="fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(56rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:p-6"
+    class="animate-subir fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(56rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:p-6"
   >
     <header class="flex items-center justify-between gap-3">
-      <h2 #heading id="panel-diente-titulo" tabindex="-1" class="text-xl font-semibold text-stone-900 outline-none">
+      <h2
+        #heading
+        id="panel-diente-titulo"
+        tabindex="-1"
+        class="text-xl font-semibold text-stone-900 outline-none"
+      >
         {{ texts.tooth(diente()) }}
       </h2>
-      <button type="button" class="btn-primary" (click)="closed.emit()">{{ texts.panel.done }}</button>
+      <button type="button" class="btn-primary" (click)="closed.emit()">
+        {{ texts.panel.done }}
+      </button>
     </header>
 
     <div class="mt-4 grid gap-6 md:grid-cols-[14rem_1fr]">

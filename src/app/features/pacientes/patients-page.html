@@ -1,20 +1,35 @@
-<div class="mx-auto flex max-w-3xl flex-col gap-4">
+<div class="mx-auto flex max-w-3xl flex-col gap-5">
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <h1 class="text-2xl font-semibold text-stone-900">{{ texts.heading }}</h1>
+    <h1 class="text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
+      {{ texts.heading }}
+    </h1>
     <a routerLink="/pacientes/nuevo" class="btn-primary">{{ texts.newPatient }}</a>
   </div>
 
   <div>
     <label for="buscar-paciente" class="field-label">{{ texts.searchLabel }}</label>
-    <input
-      id="buscar-paciente"
-      type="search"
-      class="field-input"
-      autocomplete="off"
-      [placeholder]="texts.searchPlaceholder"
-      [value]="query()"
-      (input)="onSearch($event)"
-    />
+    <div class="relative mt-1">
+      <svg
+        viewBox="0 0 20 20"
+        class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-stone-400"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="9" r="5.5" />
+        <path d="M13.2 13.2 17 17" stroke-linecap="round" />
+      </svg>
+      <input
+        id="buscar-paciente"
+        type="search"
+        class="field-input mt-0 pl-10"
+        autocomplete="off"
+        [placeholder]="texts.searchPlaceholder"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+    </div>
   </div>
 
   @switch (state()) {
@@ -29,33 +44,57 @@
     }
     @case ('ready') {
       @if (rows().length === 0) {
-        <p class="card text-stone-600">{{ emptyMessage() }}</p>
+        <!-- Vacío que orienta: siempre lleva a registrar -->
+        <div class="card flex flex-col items-start gap-3">
+          <p class="text-stone-700">{{ emptyMessage() }}</p>
+          <a routerLink="/pacientes/nuevo" class="btn-secondary">{{ emptyAction() }}</a>
+        </div>
       } @else {
-        <ul class="card divide-y divide-stone-100 p-0 md:p-0" [attr.aria-label]="texts.heading">
-          @for (row of rows(); track row.id) {
-            <li>
-              <a
-                [routerLink]="['/pacientes', row.id]"
-                class="flex min-h-16 flex-col gap-1 px-4 py-3 active:bg-stone-50 md:px-6"
-              >
-                <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span class="font-semibold text-stone-900" [class.text-stone-400]="!row.activo">
-                    {{ row.name }}
+        <div class="flex flex-col gap-2">
+          <p class="text-sm text-stone-600" aria-live="polite" data-testid="cuenta-pacientes">
+            {{ countLabel() }}
+          </p>
+          <ul class="card divide-y divide-stone-100 p-0 md:p-0" [attr.aria-label]="texts.heading">
+            @for (row of rows(); track row.id) {
+              <li>
+                <a
+                  [routerLink]="['/pacientes', row.id]"
+                  class="flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 active:bg-stone-50 md:px-6"
+                >
+                  <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+                    <span
+                      class="truncate text-base font-semibold text-stone-900"
+                      [class.text-stone-400]="!row.activo"
+                    >
+                      {{ row.name }}
+                    </span>
+                    <span class="flex flex-wrap gap-x-3 text-sm text-stone-600 tabular-nums">
+                      <span>{{ row.document }}</span>
+                      <span>{{ row.celular }}</span>
+                      <span>{{ row.age }}</span>
+                      @if (!row.activo) {
+                        <span class="font-semibold text-stone-600">{{ texts.inactive }}</span>
+                      }
+                    </span>
                   </span>
-                  <span class="text-sm font-medium text-brand-700">{{ row.historyNumber }}</span>
-                </span>
-                <span class="flex flex-wrap gap-x-3 text-sm text-stone-600">
-                  <span>{{ row.document }}</span>
-                  <span>{{ row.celular }}</span>
-                  <span>{{ row.age }}</span>
-                  @if (!row.activo) {
-                    <span class="font-semibold text-stone-500">{{ texts.inactive }}</span>
-                  }
-                </span>
-              </a>
-            </li>
-          }
-        </ul>
+                  <span class="shrink-0 text-sm font-semibold text-brand-700 tabular-nums">{{
+                    row.historyNumber
+                  }}</span>
+                  <svg
+                    viewBox="0 0 20 20"
+                    class="size-4 shrink-0 text-stone-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M8 5l5 5-5 5" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
       }
     }
   }

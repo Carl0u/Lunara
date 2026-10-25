@@ -51,6 +51,8 @@ export class Odontogram {
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   private readonly registros = signal<RegistroOdontograma[]>([]);
   protected readonly marcas = computed(() => marcasVigentes(this.registros()));
+  /** Marcas hechas en esta sesión: el odontograma las dibuja con el trazo del bolígrafo. */
+  protected readonly recientes = signal<ReadonlySet<string>>(new Set());
 
   protected readonly selectedTooth = signal<number | null>(null);
   /** Prótesis fija o removible: se eligió el pilar inicial y falta tocar el final. */
@@ -61,7 +63,9 @@ export class Odontogram {
   protected readonly highlighted = computed(() => this.range()?.desde ?? this.selectedTooth());
   protected readonly rangePrompt = computed(() => {
     const r = this.range();
-    return r ? ODONTOGRAM_TEXTS.range.prompt(ODONTOGRAM_TEXTS.symbols[r.opcion.simbolo], r.desde) : null;
+    return r
+      ? ODONTOGRAM_TEXTS.range.prompt(ODONTOGRAM_TEXTS.symbols[r.opcion.simbolo], r.desde)
+      : null;
   });
   /** Con el panel acoplado abierto, su paleta ya muestra los símbolos: la leyenda se oculta para ganar alto. */
   protected readonly showLegend = computed(() => !(this.docked() && this.selectedTooth() !== null));
@@ -101,7 +105,9 @@ export class Odontogram {
     }
     this.range.set(null);
     this.rangeError.set(false);
-    void this.mark([{ diente: r.desde, dienteHasta: diente, simbolo: r.opcion.simbolo, estado: r.opcion.estado }]);
+    void this.mark([
+      { diente: r.desde, dienteHasta: diente, simbolo: r.opcion.simbolo, estado: r.opcion.estado },
+    ]);
   }
 
   /** Cierra el panel y devuelve el foco al diente que estaba abierto (teclado y lector de pantalla). */
@@ -200,6 +206,8 @@ export class Odontogram {
 
   private add(nuevos: RegistroOdontograma[]): void {
     this.registros.update((actuales) => [...actuales, ...nuevos]);
+    const marcas = nuevos.filter((r) => r.simbolo !== null).map((r) => r.id);
+    if (marcas.length) this.recientes.update((ids) => new Set([...ids, ...marcas]));
   }
 
   private showToast(message: string, undo: (() => Promise<void>) | null): void {

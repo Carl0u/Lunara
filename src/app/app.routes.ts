@@ -25,8 +25,8 @@ export const routes: Routes = [
       {
         path: '',
         title: pageTitle(LAYOUT_TEXTS.headings.dailyDashboard),
-        loadComponent: loadPlaceholder,
-        data: { heading: LAYOUT_TEXTS.headings.dailyDashboard },
+        loadComponent: () =>
+          import('./features/reportes/daily-panel-page').then((m) => m.DailyPanelPage),
       },
       {
         path: 'agenda',

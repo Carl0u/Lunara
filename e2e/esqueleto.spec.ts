@@ -1,14 +1,19 @@
 import { expect, test, type Page } from '@playwright/test';
-import { ingresar } from './datos-prueba';
+import { ingresar, SALUDO } from './datos-prueba';
 
 const DEMO_NOTICE = 'Datos de prueba, no ingresar pacientes reales';
 const MIN_TOUCH_TARGET_PX = 44;
 
 const SECTIONS = [
-  { path: '/', slug: 'inicio', heading: 'Panel del día' },
-  { path: '/agenda', slug: 'agenda', heading: 'Agenda' },
-  { path: '/pacientes', slug: 'pacientes', heading: 'Pacientes' },
-  { path: '/configuracion', slug: 'configuracion-esqueleto', heading: 'Configuración' },
+  { path: '/', slug: 'inicio', name: 'Panel del día', heading: SALUDO },
+  { path: '/agenda', slug: 'agenda', name: 'Agenda', heading: 'Agenda' },
+  { path: '/pacientes', slug: 'pacientes', name: 'Pacientes', heading: 'Pacientes' },
+  {
+    path: '/configuracion',
+    slug: 'configuracion-esqueleto',
+    name: 'Configuración',
+    heading: 'Configuración',
+  },
 ];
 
 function collectErrors(page: Page): string[] {
@@ -21,7 +26,7 @@ function collectErrors(page: Page): string[] {
 }
 
 for (const section of SECTIONS) {
-  test(`${section.heading}: aviso visible, sin scroll horizontal ni errores`, async ({
+  test(`${section.name}: aviso visible, sin scroll horizontal ni errores`, async ({
     page,
   }, testInfo) => {
     const errors = collectErrors(page);
@@ -64,4 +69,16 @@ test('cambia de sección con un toque y marca la sección activa', async ({ page
   await expect(page).toHaveTitle('Agenda · Lunara');
   await expect(nav.getByRole('link', { name: 'Agenda' })).toHaveAttribute('aria-current', 'page');
   await expect(nav.getByRole('link', { name: 'Inicio' })).not.toHaveAttribute('aria-current');
+});
+
+test('el Panel del día lleva a registrar y a buscar pacientes en un toque', async ({ page }) => {
+  await ingresar(page, 'principal');
+  const atajos = page.getByRole('list', { name: 'Accesos rápidos' });
+
+  await atajos.getByRole('link', { name: /Nuevo paciente/ }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Nuevo paciente' })).toBeVisible();
+
+  await page.goto('/');
+  await atajos.getByRole('link', { name: /Buscar paciente/ }).click();
+  await expect(page.getByLabel('Buscar paciente')).toBeVisible();
 });

@@ -10,11 +10,12 @@ import { Odontogram } from './odontogram';
 @Component({
   selector: 'app-odontogram-tab',
   imports: [Odontogram],
+  // La nota va debajo: lo primero que se ve al abrir la pestaña es el odontograma
   template: `
-    <p class="mb-3 text-sm text-stone-500">{{ pendingNote }}</p>
     @if (pacienteId(); as id) {
       <app-odontogram [pacienteId]="id" />
     }
+    <p class="mt-3 text-sm text-stone-500">{{ pendingNote }}</p>
   `,
 })
 export class OdontogramTab {

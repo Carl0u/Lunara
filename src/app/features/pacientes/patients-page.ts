@@ -2,7 +2,7 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { RouterLink } from '@angular/router';
 import { documentLabel, listName, patientAge } from './display';
 import type { Paciente } from './models';
-import { PatientsService } from './patients-service';
+import { PatientsService, SEARCH_LIMIT } from './patients-service';
 import { PATIENTS_TEXTS } from './texts';
 
 /** Espera tras la última tecla antes de buscar. */
@@ -43,9 +43,19 @@ export class PatientsPage implements OnInit {
   protected readonly query = signal('');
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   protected readonly rows = signal<PatientRow[]>([]);
+  protected readonly searching = computed(() => this.query().trim() !== '');
   protected readonly emptyMessage = computed(() =>
-    this.query().trim() ? PATIENTS_TEXTS.noResults : PATIENTS_TEXTS.emptyList,
+    this.searching() ? PATIENTS_TEXTS.noResults(this.query().trim()) : PATIENTS_TEXTS.emptyList,
   );
+  protected readonly emptyAction = computed(() =>
+    this.searching() ? PATIENTS_TEXTS.registerNew : PATIENTS_TEXTS.registerFirst,
+  );
+  /** "12 pacientes", "3 resultados" o, si llega al límite, que se busque para ver a otros. */
+  protected readonly countLabel = computed(() => {
+    const n = this.rows().length;
+    if (n >= SEARCH_LIMIT) return PATIENTS_TEXTS.limited(SEARCH_LIMIT);
+    return this.searching() ? PATIENTS_TEXTS.resultsCount(n) : PATIENTS_TEXTS.count(n);
+  });
 
   private timer: ReturnType<typeof setTimeout> | undefined;
   /** Solo cuenta la respuesta de la última búsqueda, aunque las anteriores lleguen tarde. */

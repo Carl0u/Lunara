@@ -10,7 +10,7 @@
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
-- **Última actualización:** 2026-10-24.
+- **Última actualización:** 2026-10-25.
 
 ## Contexto clave (no cambia)
 
@@ -109,6 +109,7 @@
 - **Ubicación:** va en la pestaña "Historia clínica" de la ficha; T7 agrega el resto de la historia alrededor.
 - Fuentes: [ayuda de Dentalink](https://intercom.help/softwaredentalink/es/articles/9493218-como-usar-el-odontograma) y [manual de Open Dental](https://opendental.com/manual/entertreatment.html). | Carlos aprobó el plan y delegó el criterio clínico (D-046) |
 | D-059 | 2026-10-25 | Tras la crítica de diseño (`/impeccable critique`, 26/40), el panel del diente pasa a estar **acoplado junto al odontograma** en iPad horizontal, sin velo: tocar otro diente cambia el panel. Se mantiene el orden diente → cara → símbolo (no se adopta la "paleta fija primero"). Alcance inmediato: solo los 3 problemas P1 (panel acoplado, accesibilidad del odontograma y desbordamiento en iPad vertical); formularios y orden de la ficha quedan para después de T7. | Carlos |
+| D-060 | 2026-10-25 | Pasada de interfaz (`/impeccable delight`, `layout` y `animate`): se mantiene la **fuente del sistema** (sin dependencia nueva). El **Panel del día** es, hasta T9, una bienvenida simple: saludo según la hora de Ecuador con el nombre de la usuaria, la fecha de hoy y accesos a "Buscar paciente" y "Nuevo paciente", **sin datos inventados**. Movimiento suave y corto (160-520 ms), siempre con alternativa para "reducir movimiento". | Carlos aprobó el plan |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -183,6 +184,8 @@
 - L-014 · 2026-10-24 · Tras un despliegue, la demo publicada siguió mostrando la versión anterior: la servía el service worker de la PWA → Al revisar un despliegue, recargar una vez antes de concluir que algo falta (o comprobar el código nuevo en los archivos de `ngsw.json`).
 - L-015 · 2026-10-25 · Figuras SVG dentro de un `ng-template` (fuera de un `<svg>`) se crean como HTML y no se dibujan → Escribirlas como `<svg:path>`, `<svg:circle>`, `<svg:rect>`. Y si una pantalla limita el ancho (`max-w-3xl`), revisar que el odontograma conserve dientes de 44 px o más en el iPad.
 - L-016 · 2026-10-25 · La variable de un `ng-template` (`let-opcion`) no tiene tipo y el build estricto falló al indexar `texts.symbols[opcion.simbolo]` → En plantillas reutilizables, pasar los textos ya calculados en el objeto (por ejemplo, `opcion.nombre`) en vez de indexar dentro de la plantilla. Y las e2e no deben depender de que la base local esté vacía (la lista muestra 50): buscar el registro en vez de esperarlo en la lista inicial.
+- L-017 · 2026-10-25 · Un `prettier --write "src/app/**"` reformateó 30 archivos que no se tocaban, incluido el generado `database.types.ts` → Pasar Prettier solo a los archivos editados en la tarea y revisar `git diff --stat` antes de verificar. Y al editar texto con `String.replace` en Node, usar índices o una función: un `$` en el texto de reemplazo se interpreta como patrón.
+- L-018 · 2026-10-25 · **Se repitió L-012:** una e2e con `getByText(/^Paciente registrado · N° d+$/)` falló aunque el texto estaba (el aviso lleva un ícono y espacios) → En las e2e nunca anclar con `^` o `$` un texto de la plantilla; usar `getByRole(...).filter({ hasText: /…/ })` o `data-testid`. Por repetirse, se propone subirla a `.claude/rules/verificacion.md`.
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
@@ -243,3 +246,9 @@
   - `min-w-0` en la columna de contenido del marco: la página ya no se desborda entre 768 y 1023 px.
   - El odontograma tiene un ancho mínimo de 812 px, así que el área táctil de cada diente es de 44 px o más en todos los anchos. Por debajo de 1024 px se desplaza dentro de su tarjeta, con el aviso "Desliza de lado… o gira la pantalla".
   - Nueva e2e que recorre 768, 834, 1024 y 1194 px; 78 e2e en total.
+- **2026-10-25:** D-060 implementado (pasada de interfaz).
+  - Base: curva y animaciones propias (subir, bajar, aparecer, sello), selección y foco con la marca, transición suave entre páginas y respuesta al presionar los botones.
+  - Odontograma: cada marca nueva se dibuja como un trazo y las caras se rellenan con transición; el panel, la hoja y el aviso entran deslizándose.
+  - Ficha: encabezado compacto (nombre, N° y edad). Al registrar un paciente, el N° cae como un sello y aparece "Paciente registrado · N°" durante 6 s.
+  - Pacientes: lupa en el buscador, conteo ("Mostrando los primeros 50…"), filas encabezadas por el nombre y vacíos que llevan a registrar. El formulario se agrupa en Identificación, Contacto y Otros datos.
+  - Pruebas: 95 unitarias, 85 pgTAP y 81 e2e. Configuración en iPad falló dos veces justo después de arrancar Supabase local y pasó al repetir.

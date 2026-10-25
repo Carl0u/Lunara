@@ -1,5 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 
+/** El Panel del día saluda según la hora: «Buenos días, …». */
+export const SALUDO = /^(Buenos días|Buenas tardes|Buenas noches), /;
+
 /** Usuarias ficticias de supabase/seed.sql (solo Supabase local). */
 export const USUARIAS = {
   principal: { usuario: 'principal', clave: 'Principal-Demo-2026', nombre: 'Od. Principal (demo)' },

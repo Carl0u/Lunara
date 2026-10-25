@@ -5,7 +5,10 @@ const MIN_TOUCH_TARGET_PX = 44;
 
 async function abrirPacientes(page: Page): Promise<void> {
   await ingresar(page, 'principal');
-  await page.getByRole('navigation', { name: 'Navegación principal' }).getByRole('link', { name: 'Pacientes' }).click();
+  await page
+    .getByRole('navigation', { name: 'Navegación principal' })
+    .getByRole('link', { name: 'Pacientes' })
+    .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Pacientes' })).toBeVisible();
 }
 
@@ -14,9 +17,13 @@ async function buscar(page: Page, texto: string): Promise<void> {
 }
 
 async function revisarDiseno(page: Page, captura: string, proyecto: string): Promise<void> {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
-  const controls = page.locator('main button, main select, main input:not([type="radio"]), main a, main fieldset label');
+  const controls = page.locator(
+    'main button, main select, main input:not([type="radio"]), main a, main label:has(input[type="radio"])',
+  );
   for (const control of await controls.all()) {
     if (!(await control.isVisible())) continue;
     expect((await control.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
@@ -44,8 +51,13 @@ test('registra un paciente, calcula la edad, le da N° de historia y se encuentr
   await page.getByRole('button', { name: 'Guardar' }).click();
 
   await expect(page).toHaveURL(/\/pacientes\/[0-9a-f-]{36}$/);
-  await expect(page.getByRole('heading', { level: 1, name: `José Ánder ${apellidos}` })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: `José Ánder ${apellidos}` }),
+  ).toBeVisible();
   await expect(page.getByTestId('numero-historia')).toHaveText(/N° \d+/);
+  await expect(
+    page.getByRole('status').filter({ hasText: /Paciente registrado · N° \d+/ }),
+  ).toBeVisible();
   await expect(page.getByText(`Cédula ${cedula}`).first()).toBeVisible();
   await revisarDiseno(page, 'ficha', testInfo.project.name);
 
@@ -84,10 +96,14 @@ test('no deja registrar un documento repetido y muestra quién lo tiene', async 
   await expect(page.getByRole('heading', { level: 1, name: nombre })).toBeVisible();
 });
 
-test('lista y busca pacientes; a un bebé le muestra la edad en meses', async ({ page }, testInfo) => {
+test('lista y busca pacientes; a un bebé le muestra la edad en meses', async ({
+  page,
+}, testInfo) => {
   await abrirPacientes(page);
   // La lista inicial muestra 50 por apellido; con muchos pacientes de pruebas anteriores se busca
-  await expect(page.getByRole('list', { name: 'Pacientes' }).getByRole('link').first()).toBeVisible();
+  await expect(
+    page.getByRole('list', { name: 'Pacientes' }).getByRole('link').first(),
+  ).toBeVisible();
   await revisarDiseno(page, 'pacientes', testInfo.project.name);
   await buscar(page, 'prueba uno');
   await expect(page.getByRole('link', { name: /Prueba Uno, María José/ })).toBeVisible();
@@ -99,16 +115,24 @@ test('lista y busca pacientes; a un bebé le muestra la edad en meses', async ({
   await expect(sofia).toContainText('Sin documento');
 
   await buscar(page, 'no-existe-nadie');
-  await expect(page.getByText('No se encontraron pacientes con esa búsqueda.')).toBeVisible();
+  await expect(page.getByText('No encontramos pacientes con «no-existe-nadie».')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Registrar paciente' })).toBeVisible();
 });
 
-test('la ficha tiene las pestañas Datos, Citas, Historia clínica y Evoluciones', async ({ page }) => {
+test('la ficha tiene las pestañas Datos, Citas, Historia clínica y Evoluciones', async ({
+  page,
+}) => {
   await abrirPacientes(page);
   await page.getByRole('link', { name: /Demo Dos, Luis Andrés/ }).click();
 
   const pestanas = page.getByRole('navigation', { name: 'Secciones del paciente' });
-  await expect(pestanas.getByRole('link', { name: 'Datos' })).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText(`Pasaporte ${PACIENTES_SEED.luisAndres.pasaporte}`).first()).toBeVisible();
+  await expect(pestanas.getByRole('link', { name: 'Datos' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await expect(
+    page.getByText(`Pasaporte ${PACIENTES_SEED.luisAndres.pasaporte}`).first(),
+  ).toBeVisible();
 
   await pestanas.getByRole('link', { name: 'Historia clínica' }).click();
   await expect(page).toHaveURL(/\/historia$/);

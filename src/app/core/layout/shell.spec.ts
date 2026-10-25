@@ -31,11 +31,17 @@ describe('Shell', () => {
   it('enlaza las secciones de la demo', async () => {
     const { element } = await render();
     const links = Array.from(element.querySelectorAll('nav a'));
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(['/', '/agenda', '/pacientes']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/',
+      '/agenda',
+      '/pacientes',
+      '/configuracion',
+    ]);
     expect(links.map((link) => link.textContent?.trim())).toEqual([
       LAYOUT_TEXTS.nav.home,
       LAYOUT_TEXTS.nav.agenda,
       LAYOUT_TEXTS.nav.patients,
+      LAYOUT_TEXTS.nav.settings,
     ]);
   });
 

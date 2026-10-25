@@ -4,8 +4,17 @@
 --   suplente  / Suplente-Demo-2026
 -- El inicio de sesión convierte el usuario en <usuario>@usuarios.lunara.invalid (D-017).
 
-insert into public.clinica (id, nombre_comercial) values
-  ('c0000000-0000-4000-8000-000000000001', 'Smile Dental Studio');
+insert into public.clinica (
+  id, nombre_comercial, ciudad, encabezado_linea_1, encabezado_linea_2, pausa_inicio, pausa_fin
+) values (
+  'c0000000-0000-4000-8000-000000000001', 'Smile Dental Studio', 'Santa Rosa',
+  'OD. PRINCIPAL (DEMO)', 'DENTAL STUDIO', '12:00', '13:00'
+);
+
+-- Horario de atención (D-034): lunes a sábado de 9:00 a 17:30; domingo sin fila = no se atiende.
+insert into public.horario_atencion (clinica_id, dia_semana, abre, cierra)
+select 'c0000000-0000-4000-8000-000000000001', dia, '09:00', '17:30'
+from generate_series(1, 6) as dia;
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,

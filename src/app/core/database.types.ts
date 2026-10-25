@@ -25,17 +25,37 @@ export type Database = {
           Tables: {
             "clinica": {
                   Row: {
-                    "creado_en": string,"id": string,"nombre_comercial": string
+                    "ciudad": string | null,"creado_en": string,"direccion": string | null,"encabezado_linea_1": string | null,"encabezado_linea_2": string | null,"id": string,"logo_ruta": string | null,"nombre_comercial": string,"pausa_fin": string | null,"pausa_inicio": string | null,"telefono": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "creado_en"?: string,"id"?: string,"nombre_comercial": string
+                    "ciudad"?: string | null,"creado_en"?: string,"direccion"?: string | null,"encabezado_linea_1"?: string | null,"encabezado_linea_2"?: string | null,"id"?: string,"logo_ruta"?: string | null,"nombre_comercial": string,"pausa_fin"?: string | null,"pausa_inicio"?: string | null,"telefono"?: string | null
                   }
                   Update: {
-                    "creado_en"?: string,"id"?: string,"nombre_comercial"?: string
+                    "ciudad"?: string | null,"creado_en"?: string,"direccion"?: string | null,"encabezado_linea_1"?: string | null,"encabezado_linea_2"?: string | null,"id"?: string,"logo_ruta"?: string | null,"nombre_comercial"?: string,"pausa_fin"?: string | null,"pausa_inicio"?: string | null,"telefono"?: string | null
                   }
                   Relationships: [
                     
+                  ]
+                },"horario_atencion": {
+                  Row: {
+                    "abre": string,"cierra": string,"clinica_id": string,"dia_semana": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "abre": string,"cierra": string,"clinica_id": string,"dia_semana": number
+                  }
+                  Update: {
+                    "abre"?: string,"cierra"?: string,"clinica_id"?: string,"dia_semana"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "horario_atencion_clinica_id_fkey"
+      columns: ["clinica_id"]
+isOneToOne: false
+      referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"servicio": {
                   Row: {
@@ -43,7 +63,7 @@ export type Database = {
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"clinica_id": string,"creado_en"?: string,"id"?: string,"nombre": string,"orden"?: number
+                    "activo"?: boolean,"clinica_id"?: string,"creado_en"?: string,"id"?: string,"nombre": string,"orden"?: number
                   }
                   Update: {
                     "activo"?: boolean,"clinica_id"?: string,"creado_en"?: string,"id"?: string,"nombre"?: string,"orden"?: number
@@ -83,7 +103,9 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "guardar_horario":
+{ Args: { "p_dias": Json,"p_pausa_fin"?: string,"p_pausa_inicio"?: string }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never

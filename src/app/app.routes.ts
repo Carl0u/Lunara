@@ -37,6 +37,12 @@ export const routes: Routes = [
         loadComponent: loadPlaceholder,
         data: { heading: LAYOUT_TEXTS.headings.patients },
       },
+      {
+        path: 'configuracion',
+        title: pageTitle(LAYOUT_TEXTS.nav.settings),
+        loadComponent: () =>
+          import('./features/configuracion/settings-page').then((m) => m.SettingsPage),
+      },
     ],
   },
   { path: '**', redirectTo: '' },

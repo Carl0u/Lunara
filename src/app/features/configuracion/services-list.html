@@ -1,0 +1,92 @@
+<section class="card" aria-labelledby="servicios">
+  <h2 id="servicios" class="text-lg font-semibold text-stone-900">{{ texts.services.title }}</h2>
+  <p class="mt-1 text-sm text-stone-600">{{ texts.services.hint }}</p>
+
+  <ul class="mt-4 divide-y divide-stone-100">
+    @for (servicio of list(); track servicio.id) {
+      <li class="py-3">
+        @if (editingId() === servicio.id) {
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="sr-only" [for]="'servicio-' + servicio.id">
+              {{ texts.services.nameLabel(servicio.nombre) }}
+            </label>
+            <input
+              [id]="'servicio-' + servicio.id"
+              class="field-input mt-0 min-w-0 flex-1 basis-56"
+              [value]="editName()"
+              (input)="editName.set(inputValue($event))"
+              (keydown.enter)="saveEdit(servicio)"
+            />
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="busy() !== null"
+              (click)="saveEdit(servicio)"
+            >
+              {{ texts.save }}
+            </button>
+            <button type="button" class="btn-secondary min-h-12" (click)="cancelEdit()">
+              {{ texts.services.cancel }}
+            </button>
+          </div>
+        } @else {
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="min-w-0 flex-1 basis-48" [class.text-stone-400]="!servicio.activo">
+              {{ servicio.nombre }}
+              @if (!servicio.activo) {
+                <span class="ml-2 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500">
+                  {{ texts.services.inactive }}
+                </span>
+              }
+            </span>
+            <div class="flex gap-2">
+              <button
+                type="button"
+                class="btn-secondary"
+                [attr.aria-label]="texts.services.edit + ' ' + servicio.nombre"
+                [disabled]="busy() !== null"
+                (click)="startEdit(servicio)"
+              >
+                {{ texts.services.edit }}
+              </button>
+              <button
+                type="button"
+                class="btn-secondary"
+                [attr.aria-label]="
+                  (servicio.activo ? texts.services.deactivate : texts.services.activate) +
+                  ' ' +
+                  servicio.nombre
+                "
+                [disabled]="busy() !== null"
+                (click)="toggleActive(servicio)"
+              >
+                {{ servicio.activo ? texts.services.deactivate : texts.services.activate }}
+              </button>
+            </div>
+          </div>
+        }
+        @if (errorRow() === servicio.id && errorMessage(); as message) {
+          <p role="alert" class="mt-2 text-sm font-medium text-red-700">{{ message }}</p>
+        }
+      </li>
+    }
+  </ul>
+
+  <form class="mt-4 flex flex-wrap items-end gap-2" (submit)="$event.preventDefault(); add()">
+    <div class="min-w-0 flex-1 basis-56">
+      <label for="servicio-nuevo" class="field-label">{{ texts.services.newName }}</label>
+      <input
+        id="servicio-nuevo"
+        class="field-input"
+        [value]="newName()"
+        (input)="newName.set(inputValue($event))"
+      />
+    </div>
+    <button type="submit" class="btn-primary" [disabled]="busy() !== null">
+      {{ texts.services.add }}
+    </button>
+  </form>
+  @if (errorRow() === newRow && errorMessage(); as message) {
+    <p role="alert" class="mt-2 text-sm font-medium text-red-700">{{ message }}</p>
+  }
+</section>

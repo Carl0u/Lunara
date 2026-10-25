@@ -42,6 +42,13 @@ export class AuthService {
     return this.loadContext(data.user.id);
   }
 
+  /** Refleja en el encabezado un cambio de nombre hecho en Configuración. */
+  updateClinicName(nombreComercial: string): void {
+    this.context.update((current) =>
+      current ? { ...current, clinica: { ...current.clinica, nombreComercial } } : current,
+    );
+  }
+
   async signOut(): Promise<void> {
     // 'local': cierra solo este dispositivo, no la sesión de la misma usuaria en otro equipo.
     await this.supabase.auth.signOut({ scope: 'local' });

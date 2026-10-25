@@ -38,7 +38,7 @@ test('la principal entra con su usuario y la sesión sigue abierta al volver a a
 test('la suplente entra con su propio usuario y ve la misma clínica', async ({ page }) => {
   await ingresar(page, 'suplente');
   await expect(page.getByRole('banner')).toContainText(CLINICA_SEED);
-  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(3);
+  await expect(page.getByRole('navigation').getByRole('link')).toHaveCount(4);
 });
 
 test('también se puede ingresar escribiendo el correo interno completo (D-053)', async ({ page }) => {

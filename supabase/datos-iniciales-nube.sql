@@ -35,6 +35,19 @@ from (values
 cross join (select id from public.clinica order by creado_en limit 1) c
 on conflict (clinica_id, nombre) do nothing;
 
+-- Horario de atención (D-034) y pausa de almuerzo, solo si todavía no hay horario cargado.
+-- Después se ajusta desde Configuración.
+insert into public.horario_atencion (clinica_id, dia_semana, abre, cierra)
+select c.id, dia, '09:00', '17:30'
+from generate_series(1, 6) as dia
+cross join (select id from public.clinica order by creado_en limit 1) c
+where not exists (select 1 from public.horario_atencion);
+
+update public.clinica
+set pausa_inicio = '12:00', pausa_fin = '13:00'
+where pausa_inicio is null
+  and id = (select id from public.clinica order by creado_en limit 1);
+
 -- Comprobación: deben salir 2 usuarias y 8 servicios.
 select
   (select count(*) from public.usuario) as usuarias,

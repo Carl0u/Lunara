@@ -8,6 +8,7 @@ const SECTIONS = [
   { path: '/', slug: 'inicio', heading: 'Panel del día' },
   { path: '/agenda', slug: 'agenda', heading: 'Agenda' },
   { path: '/pacientes', slug: 'pacientes', heading: 'Pacientes' },
+  { path: '/configuracion', slug: 'configuracion-esqueleto', heading: 'Configuración' },
 ];
 
 function collectErrors(page: Page): string[] {

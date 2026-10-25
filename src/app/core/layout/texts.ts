@@ -6,6 +6,7 @@ export const LAYOUT_TEXTS = {
     home: 'Inicio',
     agenda: 'Agenda',
     patients: 'Pacientes',
+    settings: 'Configuración',
   },
   headings: {
     dailyDashboard: 'Panel del día',

@@ -1,0 +1,92 @@
+<form [formGroup]="form" (ngSubmit)="save()" novalidate class="flex flex-col gap-4">
+  <section class="card" aria-labelledby="datos-clinica">
+    <h2 id="datos-clinica" class="text-lg font-semibold text-stone-900">{{ texts.clinic.title }}</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div class="md:col-span-2">
+        <label for="nombre-comercial" class="field-label">{{ texts.clinic.nombreComercial }}</label>
+        <input id="nombre-comercial" formControlName="nombreComercial" class="field-input" />
+      </div>
+      <div class="md:col-span-2">
+        <label for="direccion" class="field-label">{{ texts.clinic.direccion }}</label>
+        <input id="direccion" formControlName="direccion" class="field-input" />
+      </div>
+      <div>
+        <label for="ciudad" class="field-label">{{ texts.clinic.ciudad }}</label>
+        <input id="ciudad" formControlName="ciudad" class="field-input" />
+      </div>
+      <div>
+        <label for="telefono" class="field-label">{{ texts.clinic.telefono }}</label>
+        <input id="telefono" type="tel" formControlName="telefono" class="field-input" />
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="encabezado">
+    <h2 id="encabezado" class="text-lg font-semibold text-stone-900">{{ texts.header.title }}</h2>
+    <p class="mt-1 text-sm text-stone-600">{{ texts.header.hint }}</p>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      <div>
+        <label for="encabezado-1" class="field-label">{{ texts.header.linea1 }}</label>
+        <input id="encabezado-1" formControlName="encabezadoLinea1" class="field-input" />
+      </div>
+      <div>
+        <label for="encabezado-2" class="field-label">{{ texts.header.linea2 }}</label>
+        <input id="encabezado-2" formControlName="encabezadoLinea2" class="field-input" />
+      </div>
+    </div>
+
+    <p class="field-label mt-4">{{ texts.header.logo }}</p>
+    <div class="mt-2 flex flex-wrap items-center gap-4">
+      <div
+        class="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-stone-50 ring-1 ring-stone-200"
+      >
+        @if (logoUrl(); as url) {
+          <img [src]="url" [alt]="texts.header.logo" class="max-h-full max-w-full object-contain" />
+        } @else {
+          <span class="px-2 text-center text-xs text-stone-500">{{ texts.header.noLogo }}</span>
+        }
+      </div>
+      <div>
+        <label
+          class="btn-secondary cursor-pointer"
+          [class.pointer-events-none]="uploading()"
+          [class.opacity-60]="uploading()"
+        >
+          {{ logoButtonLabel() }}
+          <input
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            class="sr-only"
+            [disabled]="uploading()"
+            (change)="uploadLogo($event)"
+          />
+        </label>
+        <p class="mt-1 text-xs text-stone-500">{{ texts.header.logoHint }}</p>
+      </div>
+    </div>
+    @if (logoMessage(); as message) {
+      <p
+        [attr.role]="logoFailed() ? 'alert' : 'status'"
+        class="mt-2 text-sm font-medium"
+        [class.text-red-700]="logoFailed()"
+        [class.text-emerald-700]="!logoFailed()"
+      >
+        {{ message }}
+      </p>
+    }
+  </section>
+
+  <div class="flex flex-wrap items-center justify-end gap-3">
+    @if (saveMessage(); as message) {
+      <p
+        [attr.role]="saveFailed() ? 'alert' : 'status'"
+        class="text-sm font-medium"
+        [class.text-red-700]="saveFailed()"
+        [class.text-emerald-700]="!saveFailed()"
+      >
+        {{ message }}
+      </p>
+    }
+    <button type="submit" class="btn-primary" [disabled]="saving()">{{ saveLabel() }}</button>
+  </div>
+</form>

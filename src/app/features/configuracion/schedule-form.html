@@ -1,0 +1,97 @@
+<section class="card" aria-labelledby="horario">
+  <h2 id="horario" class="text-lg font-semibold text-stone-900">{{ texts.schedule.title }}</h2>
+  <p class="mt-1 text-sm text-stone-600">{{ texts.schedule.hint }}</p>
+
+  <ul class="mt-4 divide-y divide-stone-100">
+    @for (day of days(); track day.diaSemana) {
+      @let dayName = texts.schedule.days[day.diaSemana];
+      <li class="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+        <app-toggle-switch
+          class="sm:w-36"
+          [checked]="day.atiende"
+          [label]="dayName"
+          [ariaLabel]="texts.schedule.attends + ' ' + dayName"
+          (toggled)="toggleDay(day.diaSemana)"
+        />
+
+        <div class="flex basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+          <label class="sr-only" [for]="'abre-' + day.diaSemana">{{ texts.schedule.opens }} {{ dayName }}</label>
+          <select
+            [id]="'abre-' + day.diaSemana"
+            class="field-input mt-0 min-w-0 flex-1"
+            [disabled]="!day.atiende"
+            (change)="setDayTime(day.diaSemana, 'abre', $event)"
+          >
+            @for (option of options; track option) {
+              <option [value]="option" [selected]="option === day.abre">{{ option }}</option>
+            }
+          </select>
+          <span class="text-stone-500" aria-hidden="true">–</span>
+          <label class="sr-only" [for]="'cierra-' + day.diaSemana">{{ texts.schedule.closes }} {{ dayName }}</label>
+          <select
+            [id]="'cierra-' + day.diaSemana"
+            class="field-input mt-0 min-w-0 flex-1"
+            [disabled]="!day.atiende"
+            (change)="setDayTime(day.diaSemana, 'cierra', $event)"
+          >
+            @for (option of options; track option) {
+              <option [value]="option" [selected]="option === day.cierra">{{ option }}</option>
+            }
+          </select>
+        </div>
+      </li>
+    }
+  </ul>
+
+  <div class="mt-4 rounded-xl bg-stone-50 p-4">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <app-toggle-switch
+        [checked]="pause().activa"
+        [label]="texts.schedule.pause"
+        (toggled)="togglePause()"
+      />
+      <div class="flex basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+        <label class="sr-only" for="pausa-inicio">{{ texts.schedule.pause }}: {{ texts.schedule.from }}</label>
+        <select
+          id="pausa-inicio"
+          class="field-input mt-0 min-w-0 flex-1"
+          [disabled]="!pause().activa"
+          (change)="setPauseTime('inicio', $event)"
+        >
+          @for (option of options; track option) {
+            <option [value]="option" [selected]="option === pause().inicio">{{ option }}</option>
+          }
+        </select>
+        <span class="text-stone-500" aria-hidden="true">–</span>
+        <label class="sr-only" for="pausa-fin">{{ texts.schedule.pause }}: {{ texts.schedule.to }}</label>
+        <select
+          id="pausa-fin"
+          class="field-input mt-0 min-w-0 flex-1"
+          [disabled]="!pause().activa"
+          (change)="setPauseTime('fin', $event)"
+        >
+          @for (option of options; track option) {
+            <option [value]="option" [selected]="option === pause().fin">{{ option }}</option>
+          }
+        </select>
+      </div>
+    </div>
+    <p class="mt-1 text-sm text-stone-600">{{ texts.schedule.pauseHint }}</p>
+  </div>
+
+  <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
+    @if (message(); as text) {
+      <p
+        [attr.role]="failed() ? 'alert' : 'status'"
+        class="text-sm font-medium"
+        [class.text-red-700]="failed()"
+        [class.text-emerald-700]="!failed()"
+      >
+        {{ text }}
+      </p>
+    }
+    <button type="button" class="btn-primary" [disabled]="saving()" (click)="save()">
+      {{ saveLabel() }}
+    </button>
+  </div>
+</section>

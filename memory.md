@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T3 hechos.** La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T4 (configuración de la clínica y servicios).
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T4 hechos** (la migración de T4 la lleva Carlos a la nube con `db push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T5 (pacientes).
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
@@ -88,6 +88,11 @@
 | D-053 | 2026-10-24 | El campo "Usuario" acepta el nombre (`suplente`) o el correo interno completo (`suplente@usuarios.lunara.invalid`). Una usuaria sin confirmar ve "Esta usuaria todavía no está confirmada." en lugar del mensaje de conexión. | Carlos |
 | D-054 | 2026-10-24 | La demo se publica en **Cloudflare Workers** (solo archivos estáticos), no en Pages: es lo que creó el panel de Cloudflare. URL: https://lunara.cespinozac05.workers.dev. Se despliega sola con cada push a `main`: Cloudflare corre `npm run build` y luego `npx wrangler deploy` con `wrangler.jsonc`. Matiza D-007 (sigue siendo plan gratuito de Cloudflare). | Carlos creó el proyecto; verificado al desplegar |
 | D-055 | 2026-10-24 | **Cierre de sesión tras 4 horas sin actividad** (toques o teclas), también si la app estuvo cerrada: al abrirla se revisa la hora de la última actividad, que es lo único que se guarda en el navegador. Completa P-011 junto con D-040. Se recomienda además el código de bloqueo del iPad. | Carlos (propuso las 4 h) |
+| D-056 | 2026-10-24 | Configuración de la clínica (T4, plan aprobado):
+- Pantalla "Configuración" con datos de la clínica, encabezado de la historia (2 líneas + logo), horario semanal y servicios.
+- El horario va en la tabla `horario_atencion`, con una fila por día que se atiende. Las horas se eligen en pasos de 30 min, de 06:00 a 22:00, y hay una sola pausa para todos los días.
+- Logo: PNG, JPG o WebP de hasta 2 MB, en el bucket privado `clinica/<clinica_id>/logo`, con URL firmada de 10 min.
+- Los servicios se agregan, se renombran y se desactivan; no se borran ni se reordenan (los nuevos van al final). | Carlos aprobó el plan de T4 |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -155,6 +160,8 @@
 - L-007 · 2026-10-24 · Con 6 navegadores en paralelo, las pruebas de iPad (WebKit en Windows) pasaron de 30 s → `playwright.config.ts` usa `workers: 3`. Si vuelven a fallar por tiempo, correr primero `npx playwright test --project=ipad-horizontal` para separar la lentitud de un error real, antes de tocar los tiempos de espera.
 - L-008 · 2026-10-24 · `ng serve --configuration production` activó el service worker de la PWA en localhost:4400: tras recompilar sirvió archivos viejos y la página quedó en blanco (504) → Para servir en desarrollo contra la nube, usar la configuración `nube` (desarrollo + environment de producción, sin service worker). Si la página queda en blanco con 504, desregistrar el service worker del navegador y borrar sus cachés.
 - L-009 · 2026-10-24 · El primer despliegue en Cloudflare Workers respondía 404 en todas las rutas → Un Worker de archivos estáticos necesita `wrangler.jsonc` con `assets.directory = ./dist/lunara/browser` y `not_found_handling = "single-page-application"`. Antes de subir un cambio de despliegue, validarlo con `npx wrangler deploy --dry-run`.
+- L-010 · 2026-10-24 · `supabase gen types` marca como obligatorios y no nulos todos los argumentos de una función SQL; pasar `null` no compila → A un argumento opcional de una función SQL darle `default null` y no enviarlo desde TypeScript.
+- L-011 · 2026-10-24 · Las capturas por elemento (`locator.screenshot`) dentro de `<main>` con scroll propio recortan la barra de navegación y engañaron con un texto "cortado" que no lo estaba → Para revisar la navegación o el diseño general, usar capturas de la ventana completa; las de elemento sirven solo para el contenido de esa sección. Además, revisar a ojo las capturas de celular: las pruebas no detectan controles angostos que cortan su texto.
 
 ## Registro de sesiones
 
@@ -187,3 +194,8 @@
   - T3 terminado: Cloudflare creó un Worker, se agregaron `wrangler.jsonc` y `.node-version` (L-009).
   - Verificado en la URL publicada: todas las rutas responden 200, el ingreso consulta el Supabase de la nube, el service worker se registra y en celular no hay scroll horizontal.
   - Pendiente: e2e con Docker de la prueba del correo completo, y que Carlos ingrese con su usuaria real desde el iPad.
+- **2026-10-24:** Carlos ingresó desde el iPad con su usuaria de la nube. D-055 (cierre tras 4 h sin actividad). T4:
+  - Migración de configuración, horario, servicios y bucket del logo, con 24 pgTAP nuevas (43 en total).
+  - Pantalla Configuración con 3 secciones e interruptor compartido (`shared/toggle-switch`).
+  - Pruebas: 46 unitarias y 42 e2e (las que guardan cambios corren solo en escritorio).
+  - Se corrigió el diseño en celular: horas en su propia línea y botones de servicio juntos.

@@ -87,6 +87,7 @@
 | D-052 | 2026-10-24 | Si se cambian los antecedentes después de que el paciente firmó la declaración, se pide una **firma nueva** (confirma P-020; se implementa en T7). | Carlos |
 | D-053 | 2026-10-24 | El campo "Usuario" acepta el nombre (`suplente`) o el correo interno completo (`suplente@usuarios.lunara.invalid`). Una usuaria sin confirmar ve "Esta usuaria todavía no está confirmada." en lugar del mensaje de conexión. | Carlos |
 | D-054 | 2026-10-24 | La demo se publica en **Cloudflare Workers** (solo archivos estáticos), no en Pages: es lo que creó el panel de Cloudflare. URL: https://lunara.cespinozac05.workers.dev. Se despliega sola con cada push a `main`: Cloudflare corre `npm run build` y luego `npx wrangler deploy` con `wrangler.jsonc`. Matiza D-007 (sigue siendo plan gratuito de Cloudflare). | Carlos creó el proyecto; verificado al desplegar |
+| D-055 | 2026-10-24 | **Cierre de sesión tras 4 horas sin actividad** (toques o teclas), también si la app estuvo cerrada: al abrirla se revisa la hora de la última actividad, que es lo único que se guarda en el navegador. Completa P-011 junto con D-040. Se recomienda además el código de bloqueo del iPad. | Carlos (propuso las 4 h) |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -102,7 +103,7 @@
 | P-008 | 2026-10-24 | Sin CIE-10, CPO/ceo solo en el reporte | — | **[CONFIRMADA como D-026]** |
 | P-009 | 2026-10-20 | ~~Aviso visible de antecedentes en la ficha~~ | — | **[RECHAZADA, ver D-043]** |
 | P-010 | 2026-10-20 | Ajustes del odontograma | — | **[PASA A D-037]** |
-| P-011 | 2026-10-20 | Sesión persistente en el iPad, con bloqueo por inactividad. | Es lo que realmente agiliza el acceso (D-017). | **Sesión persistente confirmada como D-040.** Bloqueo: Carlos propone cerrar la sesión tras 4 h sin actividad; Claude lo recomienda (2026-10-24). Esperando su confirmación. |
+| P-011 | 2026-10-20 | Sesión persistente en el iPad, con bloqueo por inactividad. | Es lo que realmente agiliza el acceso (D-017). | **[CONFIRMADA: D-040 (sesión persistente) y D-055 (cierre tras 4 h sin actividad)]** |
 | P-012 | 2026-10-24 | "Alegias" → "Alergias" | — | **[CONFIRMADA como D-044]** |
 | P-013 | 2026-10-24 | Landing en la fase 2, editable, con prerender y antispam | — | **[CONFIRMADA como D-027]** |
 | P-014 | 2026-10-24 | API de WhatsApp con número de prueba y coexistencia | — | **[CONFIRMADA como D-029]** |

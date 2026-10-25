@@ -9,6 +9,7 @@ import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth-service';
+import { InactivityMonitor } from './core/auth/inactivity-monitor';
 import { provideRegionalSettings } from './core/regional';
 
 export const appConfig: ApplicationConfig = {
@@ -16,8 +17,14 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withComponentInputBinding()),
     provideRegionalSettings(),
-    // Antes de la primera ruta: así los guards ya saben si hay una sesión guardada.
-    provideAppInitializer(() => inject(AuthService).restore()),
+    // Antes de la primera ruta: así los guards ya saben si hay una sesión guardada (y si venció
+    // por inactividad, D-055).
+    provideAppInitializer(async () => {
+      const auth = inject(AuthService);
+      const inactivity = inject(InactivityMonitor);
+      await auth.restore();
+      await inactivity.start();
+    }),
     // Solo guarda en caché la app (ngsw-config.json no tiene dataGroups): nunca datos de pacientes.
     provideServiceWorker('ngsw-worker.js', {
       enabled: !isDevMode(),

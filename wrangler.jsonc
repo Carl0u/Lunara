@@ -1,0 +1,11 @@
+// Cloudflare Workers (solo archivos estáticos): publica el build de Angular.
+// Cloudflare corre `npm run build` y luego `npx wrangler deploy` con cada push a main.
+{
+  "name": "lunara",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./dist/lunara/browser",
+    // SPA: cualquier ruta (/agenda, /pacientes…) devuelve index.html y la resuelve Angular
+    "not_found_handling": "single-page-application"
+  }
+}

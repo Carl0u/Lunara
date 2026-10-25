@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0, T1 y T2 hechos.** T3 a medias: Supabase en la nube listo; falta Cloudflare Pages.
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T3 hechos.** La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T4 (configuración de la clínica y servicios).
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
@@ -86,6 +86,7 @@
 | D-051 | 2026-10-24 | **Ningún dato sensible en el repo:** llaves secretas y service_role, contraseñas de la base y de las usuarias de la nube, tokens (WhatsApp) y la firma `.p12` van en `.env.local` o en los secretos de Supabase, que están en `.gitignore`. Lo que sí se versiona, porque es público por diseño: la URL y la llave publicable del proyecto, y las contraseñas del seed, que solo sirven en Supabase local. | Carlos |
 | D-052 | 2026-10-24 | Si se cambian los antecedentes después de que el paciente firmó la declaración, se pide una **firma nueva** (confirma P-020; se implementa en T7). | Carlos |
 | D-053 | 2026-10-24 | El campo "Usuario" acepta el nombre (`suplente`) o el correo interno completo (`suplente@usuarios.lunara.invalid`). Una usuaria sin confirmar ve "Esta usuaria todavía no está confirmada." en lugar del mensaje de conexión. | Carlos |
+| D-054 | 2026-10-24 | La demo se publica en **Cloudflare Workers** (solo archivos estáticos), no en Pages: es lo que creó el panel de Cloudflare. URL: https://lunara.cespinozac05.workers.dev. Se despliega sola con cada push a `main`: Cloudflare corre `npm run build` y luego `npx wrangler deploy` con `wrangler.jsonc`. Matiza D-007 (sigue siendo plan gratuito de Cloudflare). | Carlos creó el proyecto; verificado al desplegar |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -152,6 +153,7 @@
 - L-006 · 2026-10-24 · El ingreso devolvió "Email logins are disabled" (verificado con la API de Auth local) → En `supabase/config.toml`, `[auth.email] enable_signup = false` apaga también el ingreso con contraseña. El registro público se cierra solo con `[auth] enable_signup = false`. Lo mismo aplica al proyecto en la nube (T3): revisar las dos opciones.
 - L-007 · 2026-10-24 · Con 6 navegadores en paralelo, las pruebas de iPad (WebKit en Windows) pasaron de 30 s → `playwright.config.ts` usa `workers: 3`. Si vuelven a fallar por tiempo, correr primero `npx playwright test --project=ipad-horizontal` para separar la lentitud de un error real, antes de tocar los tiempos de espera.
 - L-008 · 2026-10-24 · `ng serve --configuration production` activó el service worker de la PWA en localhost:4400: tras recompilar sirvió archivos viejos y la página quedó en blanco (504) → Para servir en desarrollo contra la nube, usar la configuración `nube` (desarrollo + environment de producción, sin service worker). Si la página queda en blanco con 504, desregistrar el service worker del navegador y borrar sus cachés.
+- L-009 · 2026-10-24 · El primer despliegue en Cloudflare Workers respondía 404 en todas las rutas → Un Worker de archivos estáticos necesita `wrangler.jsonc` con `assets.directory = ./dist/lunara/browser` y `not_found_handling = "single-page-application"`. Antes de subir un cambio de despliegue, validarlo con `npx wrangler deploy --dry-run`.
 
 ## Registro de sesiones
 
@@ -180,3 +182,7 @@
   - Verificado por la API: registro cerrado, ingreso con contraseña activo y tablas inaccesibles sin sesión.
   - El build de producción apunta a la nube; `npm run start:nube` la prueba en local.
 - **2026-10-24:** Se evaluó desarrollar sin Docker. `supabase db query --linked` funciona sin Docker, pero un `db reset` desde cero necesitaría un segundo proyecto. Carlos decide mantener Docker para las pruebas (D-050). Se revisó el historial de git y no tiene secretos; `.gitignore` ahora cubre los certificados (D-051).
+- **2026-10-24:** D-052 (P-020) y D-053 (ingreso con el correo completo y mensaje para usuaria sin confirmar). `start:nube` arreglado (L-008). P-011: Carlos propone cerrar la sesión tras 4 h sin actividad, Claude lo recomienda; falta su confirmación.
+  - T3 terminado: Cloudflare creó un Worker, se agregaron `wrangler.jsonc` y `.node-version` (L-009).
+  - Verificado en la URL publicada: todas las rutas responden 200, el ingreso consulta el Supabase de la nube, el service worker se registra y en celular no hay scroll horizontal.
+  - Pendiente: e2e con Docker de la prueba del correo completo, y que Carlos ingrese con su usuaria real desde el iPad.

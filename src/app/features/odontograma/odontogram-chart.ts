@@ -1,13 +1,11 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import { describeMarca } from './describe';
+import { bandDrawing, cubreDiente, type Drawing, toothDrawings } from './drawings';
+import { Figures } from './figures';
 import {
-  bandYDe,
-  boxDe,
   CHART_HEIGHT,
   CHART_WIDTH,
   facePaths,
-  filaExtremos,
   LABELS,
   MIDLINE_X,
   TOOTH,
@@ -16,24 +14,14 @@ import {
 import { colorDe, SIMBOLOS_DE_CARA } from './marks';
 import type { Marca } from './models';
 import { LEYENDA } from './palette';
-import { bandShapes, type Shape, toothShapes } from './shapes';
-import { COLOR_HEX, FORMA, SymbolIcon } from './symbol-icon';
-import { dientesEntre, filaDe, type Cara } from './teeth';
+import { COLOR_HEX, SymbolIcon } from './symbol-icon';
+import type { Cara } from './teeth';
 import { ODONTOGRAM_TEXTS } from './texts';
 
 interface FaceView {
   readonly cara: Cara;
   readonly path: string;
   readonly fill: string;
-}
-
-/** Un grupo de figuras de un mismo color. */
-interface Drawing {
-  readonly key: string;
-  readonly hex: string;
-  readonly shapes: readonly Shape[];
-  /** Marcada en esta sesión: se dibuja con el trazo del bolígrafo. */
-  readonly nueva: boolean;
 }
 
 interface ToothView {
@@ -53,17 +41,13 @@ const HIT_PAD = 3;
 
 /** Marcas que se ven en un diente: las suyas y las prótesis que lo abarcan. */
 function enElDiente(marcas: readonly Marca[], diente: number): Marca[] {
-  return marcas.filter(
-    (m) =>
-      m.diente === diente ||
-      (m.dienteHasta !== null && dientesEntre(m.diente, m.dienteHasta).includes(diente)),
-  );
+  return marcas.filter((m) => m.diente === diente || cubreDiente(m, diente));
 }
 
 /** Dibujo del odontograma, fiel a `odontograma-word.png` (D-016, D-037). Solo muestra y avisa toques. */
 @Component({
   selector: 'app-odontogram-chart',
-  imports: [NgTemplateOutlet, SymbolIcon],
+  imports: [Figures, SymbolIcon],
   templateUrl: './odontogram-chart.html',
   styles: `
     /* Foco visible en los dientes para quien usa teclado: el borde del área táctil se marca */
@@ -76,21 +60,8 @@ function enElDiente(marcas: readonly Marca[], diente: number): Marca[] {
     path[data-cara] {
       transition: fill 320ms var(--ease-llegada);
     }
-    /* Un símbolo recién marcado se dibuja como un trazo (pathLength = 1) */
-    .trazo {
-      stroke-dasharray: 1;
-      animation: trazo 340ms var(--ease-llegada) both;
-    }
     .recien {
       animation: aparecer 240ms ease-out both;
-    }
-    @keyframes trazo {
-      from {
-        stroke-dashoffset: 1;
-      }
-      to {
-        stroke-dashoffset: 0;
-      }
     }
     @keyframes aparecer {
       from {
@@ -100,9 +71,6 @@ function enElDiente(marcas: readonly Marca[], diente: number): Marca[] {
     @media (prefers-reduced-motion: reduce) {
       path[data-cara] {
         transition: none;
-      }
-      .trazo {
-        animation: aparecer 200ms ease-out both;
       }
     }
   `,
@@ -127,13 +95,9 @@ export class OdontogramChart {
     const selected = this.selected();
     const recientes = this.recientes();
     return TOOTH_BOXES.map((box) => {
-      // Las prótesis se dibujan en la franja de la fila, no sobre el diente
-      const propias = marcas.filter(
-        (m) => m.diente === box.diente && !FORMA_DE_FRANJA.has(FORMA[m.simbolo]),
-      );
       const deCara = new Map(
-        propias
-          .filter((m) => SIMBOLOS_DE_CARA.includes(m.simbolo))
+        marcas
+          .filter((m) => m.diente === box.diente && SIMBOLOS_DE_CARA.includes(m.simbolo))
           .map((m) => [m.cara, COLOR_HEX[colorDe(m.simbolo, m.estado)]]),
       );
       const top = Math.min(box.y, box.numberY - 12);
@@ -146,14 +110,8 @@ export class OdontogramChart {
           ...f,
           fill: deCara.get(f.cara) ?? EMPTY_FACE,
         })),
-        drawings: propias
-          .filter((m) => !SIMBOLOS_DE_CARA.includes(m.simbolo))
-          .map((m) => ({
-            key: m.id,
-            hex: COLOR_HEX[colorDe(m.simbolo, m.estado)],
-            shapes: toothShapes(FORMA[m.simbolo], box.x, box.y, box.fila.temporal),
-            nueva: recientes.has(m.id),
-          })),
+        // Las prótesis se dibujan en la franja de la fila, no sobre el diente
+        drawings: toothDrawings(marcas, box.diente, box.x, box.y, recientes),
         label: ODONTOGRAM_TEXTS.toothLabel(
           box.diente,
           enElDiente(marcas, box.diente).map(describeMarca).join(', '),
@@ -172,37 +130,10 @@ export class OdontogramChart {
   /** Prótesis: una línea en la franja del lado de la oclusión de cada fila. */
   protected readonly bands = computed<Drawing[]>(() => {
     const recientes = this.recientes();
-    return this.marcas().flatMap((m): Drawing[] => {
-      const fila = filaDe(m.diente);
-      if (!fila) return [];
-      const color = COLOR_HEX[colorDe(m.simbolo, m.estado)];
-      const y = bandYDe(fila.fila);
-      const nueva = recientes.has(m.id);
-      if (m.simbolo === 'protesis_total') {
-        const { x1, x2 } = filaExtremos(fila);
-        return [{ key: m.id, hex: color, shapes: bandShapes('total', x1, x2, y), nueva }];
-      }
-      if ((m.simbolo === 'protesis_fija' || m.simbolo === 'protesis_removible') && m.dienteHasta) {
-        const [a, b] = [boxDe(m.diente)?.x ?? 0, boxDe(m.dienteHasta)?.x ?? 0].sort(
-          (p, q) => p - q,
-        );
-        const forma = m.simbolo === 'protesis_fija' ? 'fija' : 'removible';
-        return [
-          {
-            key: m.id,
-            hex: color,
-            shapes: bandShapes(forma, a + TOOTH / 2, b + TOOTH / 2, y),
-            nueva,
-          },
-        ];
-      }
-      return [];
-    });
+    return this.marcas().flatMap((m) => bandDrawing(m, recientes) ?? []);
   });
 
   protected tap(diente: number): void {
     this.toothTap.emit(diente);
   }
 }
-
-const FORMA_DE_FRANJA = new Set(['fija', 'removible', 'total']);

@@ -5,7 +5,7 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth-service';
@@ -15,12 +15,8 @@ import { provideRegionalSettings } from './core/regional';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    // Fundido corto entre pantallas (ver ::view-transition en styles.css; sin él si se pidió menos movimiento)
-    provideRouter(
-      routes,
-      withComponentInputBinding(),
-      withViewTransitions({ skipInitialTransition: true }),
-    ),
+    // Sin withViewTransitions: en WebKit (Safari del iPad) dejaba pantallas sin actualizar (L-019)
+    provideRouter(routes, withComponentInputBinding()),
     provideRegionalSettings(),
     // Antes de la primera ruta: así los guards ya saben si hay una sesión guardada (y si venció
     // por inactividad, D-055).

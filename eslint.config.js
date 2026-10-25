@@ -28,7 +28,9 @@ module.exports = defineConfig([
       '@angular-eslint/component-selector': [
         'error',
         {
-          type: 'element',
+          // Atributo solo para componentes dentro de un <svg> (por ejemplo <g app-figures>): ahí un
+          // elemento propio no se dibuja
+          type: ['element', 'attribute'],
           prefix: 'app',
           style: 'kebab-case',
         },

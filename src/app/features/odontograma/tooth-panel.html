@@ -23,6 +23,46 @@
   </p>
 </ng-template>
 
+<!--
+  El diente con todas sus marcas, como en el odontograma. Interactivo (el grande): las caras se
+  tocan para elegirlas. Los símbolos no reciben toques, así las caras siguen respondiendo debajo.
+-->
+<ng-template #dibujoDiente let-interactivo>
+  @let vista = preview();
+  @for (face of vista.faces; track face.cara) {
+    <svg:path
+      [attr.d]="face.path"
+      [attr.fill]="face.fill"
+      [attr.stroke]="interactivo && face.selected ? '#7a5251' : '#57534e'"
+      [attr.stroke-width]="interactivo && face.selected ? 5 : interactivo ? 1.5 : 1"
+      vector-effect="non-scaling-stroke"
+      [attr.data-cara]="interactivo ? face.cara : null"
+      [class.cursor-pointer]="interactivo"
+      (click)="interactivo && toggleCara(face.cara)"
+    />
+  }
+  <svg:g pointer-events="none">
+    @for (drawing of vista.drawings; track drawing.key) {
+      <svg:g
+        app-figures
+        [drawing]="drawing"
+        [grosor]="interactivo ? 0.6 : 1"
+        data-testid="simbolo-diente"
+      ></svg:g>
+    }
+    <svg:g [attr.transform]="vista.bandOffset">
+      @for (band of vista.bands; track band.key) {
+        <svg:g
+          app-figures
+          [drawing]="band"
+          [grosor]="interactivo ? 0.6 : 1"
+          data-testid="simbolo-diente"
+        ></svg:g>
+      }
+    </svg:g>
+  </svg:g>
+</ng-template>
+
 <!-- Marcas vigentes del diente, con quién y cuándo (sin depender de hover) -->
 <ng-template #markList>
   <h3 class="text-sm font-semibold text-stone-700">{{ texts.panel.current }}</h3>
@@ -162,34 +202,51 @@
     (keydown)="trapFocus($event)"
     class="animate-subir fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto rounded-t-2xl bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(56rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-2xl md:p-6"
   >
-    <header class="flex items-center justify-between gap-3">
-      <h2
-        #heading
-        id="panel-diente-titulo"
-        tabindex="-1"
-        class="text-xl font-semibold text-stone-900 outline-none"
-      >
-        {{ texts.tooth(diente()) }}
-      </h2>
+    <!--
+      En celular la paleta obliga a desplazarse y el diente grande se va de la vista: la cabecera
+      queda fija con un diente pequeño, así cada marca se ve al tocarla.
+    -->
+    <header
+      class="sticky -top-4 z-10 -mx-4 -mt-4 flex items-center justify-between gap-3 bg-white px-4 pt-4 pb-3 md:static md:mx-0 md:mt-0 md:p-0"
+    >
+      <div class="flex items-center gap-3">
+        <svg
+          [attr.viewBox]="preview().viewBox"
+          class="size-11 shrink-0 md:hidden"
+          aria-hidden="true"
+          data-testid="diente-mini"
+        >
+          <ng-container
+            [ngTemplateOutlet]="dibujoDiente"
+            [ngTemplateOutletContext]="{ $implicit: false }"
+          />
+        </svg>
+        <h2
+          #heading
+          id="panel-diente-titulo"
+          tabindex="-1"
+          class="text-xl font-semibold text-stone-900 outline-none"
+        >
+          {{ texts.tooth(diente()) }}
+        </h2>
+      </div>
       <button type="button" class="btn-primary" (click)="closed.emit()">
         {{ texts.panel.done }}
       </button>
     </header>
 
-    <div class="mt-4 grid gap-6 md:grid-cols-[14rem_1fr]">
+    <div class="mt-1 grid gap-6 md:mt-4 md:grid-cols-[14rem_1fr]">
       <div>
-        <svg [attr.viewBox]="viewBox" class="mx-auto block w-40 md:w-full" aria-hidden="true">
-          @for (face of faces(); track face.cara) {
-            <path
-              [attr.d]="face.path"
-              [attr.fill]="face.fill"
-              [attr.stroke]="face.selected ? '#7a5251' : '#57534e'"
-              [attr.stroke-width]="face.selected ? 5 : 1.5"
-              [attr.data-cara]="face.cara"
-              class="cursor-pointer"
-              (click)="toggleCara(face.cara)"
-            />
-          }
+        <svg
+          [attr.viewBox]="preview().viewBox"
+          class="mx-auto block w-40 md:w-full"
+          aria-hidden="true"
+          data-testid="diente-grande"
+        >
+          <ng-container
+            [ngTemplateOutlet]="dibujoDiente"
+            [ngTemplateOutletContext]="{ $implicit: true }"
+          />
         </svg>
         <p class="mt-3 mb-1 text-sm font-medium text-stone-700">{{ texts.panel.faces }}</p>
         <ng-container [ngTemplateOutlet]="faceRow" />

@@ -1,41 +1,3 @@
-<!-- Una marca recién hecha se dibuja como trazo de bolígrafo (salvo las líneas punteadas) -->
-<ng-template #figures let-drawing>
-  @for (s of drawing.shapes; track $index) {
-    @switch (s.tag) {
-      @case ('path') {
-        <svg:path
-          [attr.d]="s.d"
-          [attr.stroke-width]="s.width"
-          [attr.stroke-dasharray]="s.dash ?? null"
-          [attr.pathLength]="drawing.nueva && !s.dash ? 1 : null"
-          [class.trazo]="drawing.nueva && !s.dash"
-        />
-      }
-      @case ('circle') {
-        <svg:circle
-          [attr.cx]="s.cx"
-          [attr.cy]="s.cy"
-          [attr.r]="s.r"
-          [attr.stroke-width]="s.width"
-          [attr.pathLength]="drawing.nueva ? 1 : null"
-          [class.trazo]="drawing.nueva"
-        />
-      }
-      @case ('rect') {
-        <svg:rect
-          [attr.x]="s.x"
-          [attr.y]="s.y"
-          [attr.width]="s.w"
-          [attr.height]="s.h"
-          [attr.stroke-width]="s.width"
-          [attr.pathLength]="drawing.nueva ? 1 : null"
-          [class.trazo]="drawing.nueva"
-        />
-      }
-    }
-  }
-</ng-template>
-
 <!--
   En celular e iPad vertical solo el odontograma se desplaza de lado; la página no (D-046f).
   min-w de 812 px: así el área táctil de cada diente (46 unidades de 848) nunca baja de 44 px.
@@ -68,18 +30,12 @@
 
     @for (band of bands(); track band.key) {
       <g
-        [attr.stroke]="band.hex"
-        fill="none"
-        stroke-linecap="round"
+        app-figures
+        [drawing]="band"
         aria-hidden="true"
         data-testid="protesis"
         [class.recien]="band.nueva"
-      >
-        <ng-container
-          [ngTemplateOutlet]="figures"
-          [ngTemplateOutletContext]="{ $implicit: band }"
-        />
-      </g>
+      ></g>
     }
 
     @for (t of teeth(); track t.diente) {
@@ -123,18 +79,7 @@
           />
         }
         @for (drawing of t.drawings; track drawing.key) {
-          <g
-            [attr.stroke]="drawing.hex"
-            fill="none"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            pointer-events="none"
-          >
-            <ng-container
-              [ngTemplateOutlet]="figures"
-              [ngTemplateOutletContext]="{ $implicit: drawing }"
-            />
-          </g>
+          <g app-figures [drawing]="drawing" pointer-events="none"></g>
         }
       </g>
     }

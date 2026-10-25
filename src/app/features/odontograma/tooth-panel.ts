@@ -14,16 +14,20 @@ import {
   viewChild,
 } from '@angular/core';
 import { describeMarca, nombreOpcion } from './describe';
-import { facePaths } from './geometry';
+import { bandDrawing, cubreDiente, type Drawing, toothDrawings } from './drawings';
+import { Figures } from './figures';
+import { bandYDe, boxDe, facePaths, TOOTH } from './geometry';
 import { colorDe, SIMBOLOS_DE_CARA } from './marks';
 import type { Marca, NuevaMarca } from './models';
 import { PALETA_AZUL, PALETA_OTRA, PALETA_ROJO, type OpcionPaleta } from './palette';
 import { COLOR_HEX, SymbolIcon } from './symbol-icon';
-import { CARAS, dientesEntre, filaDe, inicialCara, type Cara } from './teeth';
+import { CARAS, filaDe, inicialCara, type Cara } from './teeth';
 import { ODONTOGRAM_TEXTS } from './texts';
 
-const BIG = 160;
-const BIG_PAD = 10;
+/** Margen del diente grande: deja ver la corona, que se dibuja 3 unidades por fuera del diente. */
+const PREVIEW_PAD = 5;
+/** Media franja de prótesis, con su trazo. */
+const BAND_HALF = 8;
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -50,7 +54,7 @@ function vista(opcion: OpcionPaleta): OpcionVista {
  */
 @Component({
   selector: 'app-tooth-panel',
-  imports: [SymbolIcon, DatePipe, NgTemplateOutlet],
+  imports: [Figures, SymbolIcon, DatePipe, NgTemplateOutlet],
   templateUrl: './tooth-panel.html',
   host: { '(document:keydown.escape)': 'closed.emit()' },
   // La cara del diente grande se tiñe como tinta, igual que en el odontograma
@@ -75,6 +79,8 @@ export class ToothPanel {
   readonly busy = input(false);
   /** Acoplado bajo el odontograma (pantallas de 1024 px o más) o como hoja modal. */
   readonly docked = input(false);
+  /** Marcas hechas en esta sesión: en el diente grande se dibujan con el trazo, como en el odontograma. */
+  readonly recientes = input<ReadonlySet<string>>(new Set());
 
   readonly marked = output<NuevaMarca[]>();
   readonly annulled = output<Marca>();
@@ -87,7 +93,6 @@ export class ToothPanel {
   protected readonly otra = PALETA_OTRA.map(vista);
   /** Rojo y azul intercalados para la grilla de dos columnas de la hoja (rojo a la izquierda). */
   protected readonly paleta = this.rojo.flatMap((rojo, i) => [rojo, this.azul[i]]);
-  protected readonly viewBox = `0 0 ${BIG + 2 * BIG_PAD} ${BIG + 2 * BIG_PAD}`;
   protected readonly caras = signal<Cara[]>([]);
 
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
@@ -97,25 +102,45 @@ export class ToothPanel {
 
   /** Marcas que se ven en el diente: las suyas y las prótesis que lo abarcan. */
   protected readonly enElDiente = computed(() =>
-    this.marcas().filter(
-      (m) =>
-        m.diente === this.diente() ||
-        (m.dienteHasta !== null && dientesEntre(m.diente, m.dienteHasta).includes(this.diente())),
-    ),
+    this.marcas().filter((m) => m.diente === this.diente() || cubreDiente(m, this.diente())),
   );
 
-  protected readonly faces = computed(() => {
+  /**
+   * Diente grande con todo lo que tiene, igual que en el odontograma: caras pintadas, símbolos de
+   * diente completo y el tramo de prótesis que lo cruza. En la hoja tapa el odontograma, así que
+   * cada marca tiene que verse aquí. Va en unidades del diente (0 a TOOTH) y la caja recorta la
+   * franja de prótesis al ancho del diente.
+   */
+  protected readonly preview = computed(() => {
+    const diente = this.diente();
+    const recientes = this.recientes();
+    const marcas = this.enElDiente();
     const colores = new Map(
-      this.enElDiente()
-        .filter((m) => m.diente === this.diente() && SIMBOLOS_DE_CARA.includes(m.simbolo))
+      marcas
+        .filter((m) => m.diente === diente && SIMBOLOS_DE_CARA.includes(m.simbolo))
         .map((m) => [m.cara, COLOR_HEX[colorDe(m.simbolo, m.estado)]]),
     );
     const elegidas = this.caras();
-    return facePaths(this.diente(), this.temporal(), BIG_PAD, BIG_PAD, BIG).map((f) => ({
-      ...f,
-      fill: colores.get(f.cara) ?? '#ffffff',
-      selected: elegidas.includes(f.cara),
-    }));
+    const box = boxDe(diente);
+    const bands: Drawing[] = box ? marcas.flatMap((m) => bandDrawing(m, recientes) ?? []) : [];
+    // La franja va del lado de la oclusión: debajo en los superiores, encima en los inferiores
+    const bandY = box ? bandYDe(box.fila.fila) - box.y : 0;
+    const top = bands.length ? Math.min(-PREVIEW_PAD, bandY - BAND_HALF) : -PREVIEW_PAD;
+    const bottom = bands.length
+      ? Math.max(TOOTH + PREVIEW_PAD, bandY + BAND_HALF)
+      : TOOTH + PREVIEW_PAD;
+    return {
+      viewBox: `${-PREVIEW_PAD} ${top} ${TOOTH + 2 * PREVIEW_PAD} ${bottom - top}`,
+      faces: facePaths(diente, this.temporal(), 0, 0, TOOTH).map((f) => ({
+        ...f,
+        fill: colores.get(f.cara) ?? '#ffffff',
+        selected: elegidas.includes(f.cara),
+      })),
+      drawings: toothDrawings(marcas, diente, 0, 0, recientes),
+      bands,
+      // Las prótesis vienen en coordenadas del odontograma: se mueven para que el diente quede en 0, 0
+      bandOffset: box ? `translate(${-box.x} ${-box.y})` : null,
+    };
   });
 
   protected readonly faceButtons = computed(() =>

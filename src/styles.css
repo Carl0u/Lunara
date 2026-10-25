@@ -90,12 +90,6 @@ textarea::placeholder {
   outline-offset: 2px;
 }
 
-/* Cambio de pantalla: un fundido corto (View Transitions del router) */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
-}
-
 /* Piezas comunes de los formularios. Táctil: campos y botones de 44 px o más. */
 @layer components {
   .card {
@@ -132,9 +126,5 @@ textarea::placeholder {
   .btn-primary,
   .btn-secondary {
     @apply active:scale-100;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
   }
 }

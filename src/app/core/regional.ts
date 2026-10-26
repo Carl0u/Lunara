@@ -27,6 +27,15 @@ export function todayIso(now: Date = new Date()): string {
   }).format(now);
 }
 
+/**
+ * "2026-10-25" → "25/10/2026". Para fechas sin hora (nacimiento, apertura de la historia): un
+ * DatePipe las leería como medianoche UTC y en Ecuador mostraría el día anterior.
+ */
+export function formatIsoDate(iso: string): string {
+  const [anio, mes, dia] = iso.split('-');
+  return `${dia}/${mes}/${anio}`;
+}
+
 /** Español de Ecuador, USD, dd/mm/aaaa y hora de Ecuador en todos los pipes (RNF-13). */
 export function provideRegionalSettings(): EnvironmentProviders {
   registerLocaleData(localeEsEc);

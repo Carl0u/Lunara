@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRegionalSettings, todayIso } from './regional';
+import { formatIsoDate, provideRegionalSettings, todayIso } from './regional';
 
 describe('todayIso', () => {
   it('da la fecha de Ecuador aunque en UTC ya sea el día siguiente', () => {
@@ -10,9 +10,17 @@ describe('todayIso', () => {
   });
 });
 
+describe('formatIsoDate', () => {
+  it('muestra una fecha sin hora como dd/mm/aaaa, sin correrla un día', () => {
+    expect(formatIsoDate('2026-10-25')).toBe('25/10/2026');
+    expect(formatIsoDate('1990-01-01')).toBe('01/01/1990');
+  });
+});
+
 @Component({
   imports: [DatePipe, CurrencyPipe],
-  template: '<span id="date">{{ date() | date }}</span><span id="amount">{{ amount() | currency }}</span>',
+  template:
+    '<span id="date">{{ date() | date }}</span><span id="amount">{{ amount() | currency }}</span>',
 })
 class RegionalHost {
   readonly date = input.required<Date>();

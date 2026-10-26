@@ -28,6 +28,7 @@
     "@angular/service-worker": "^22.2.0",
     "@supabase/supabase-js": "^2.118.0",
     "rxjs": "~7.8.0",
+    "signature_pad": "^5.1.4",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

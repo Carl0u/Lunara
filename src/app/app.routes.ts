@@ -4,6 +4,7 @@ import { AUTH_TEXTS } from './core/auth/texts';
 import { Shell } from './core/layout/shell';
 import { LAYOUT_TEXTS, pageTitle } from './core/layout/texts';
 import { PATIENTS_TEXTS } from './features/pacientes/texts';
+import { unsavedChangesGuard } from './shared/unsaved-changes';
 
 const loadPlaceholder = () =>
   import('./shared/section-placeholder/section-placeholder').then((m) => m.SectionPlaceholder);
@@ -68,8 +69,9 @@ export const routes: Routes = [
               { path: 'citas', loadComponent: loadPlaceholder },
               {
                 path: 'historia',
+                canDeactivate: [unsavedChangesGuard],
                 loadComponent: () =>
-                  import('./features/odontograma/odontogram-tab').then((m) => m.OdontogramTab),
+                  import('./features/historia-clinica/historia-page').then((m) => m.HistoriaPage),
               },
               { path: 'evoluciones', loadComponent: loadPlaceholder },
             ],

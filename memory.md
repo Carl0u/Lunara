@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T6 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T7 (historia clínica y firma).
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T7 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T8 (evoluciones). La migración de T7 (`20261025100000_historia_clinica.sql`, con el bucket `firma`) falta llevarla a la nube con `db push`.
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
@@ -111,6 +111,12 @@
 | D-059 | 2026-10-25 | Tras la crítica de diseño (`/impeccable critique`, 26/40), el panel del diente pasa a estar **acoplado junto al odontograma** en iPad horizontal, sin velo: tocar otro diente cambia el panel. Se mantiene el orden diente → cara → símbolo (no se adopta la "paleta fija primero"). Alcance inmediato: solo los 3 problemas P1 (panel acoplado, accesibilidad del odontograma y desbordamiento en iPad vertical); formularios y orden de la ficha quedan para después de T7. | Carlos |
 | D-060 | 2026-10-25 | Pasada de interfaz (`/impeccable delight`, `layout` y `animate`): se mantiene la **fuente del sistema** (sin dependencia nueva). El **Panel del día** es, hasta T9, una bienvenida simple: saludo según la hora de Ecuador con el nombre de la usuaria, la fecha de hoy y accesos a "Buscar paciente" y "Nuevo paciente", **sin datos inventados**. Movimiento suave y corto (160-520 ms), siempre con alternativa para "reducir movimiento". | Carlos aprobó el plan |
 | D-061 | 2026-10-25 | En la hoja del diente (celular e iPad vertical), el **diente grande muestra todas las marcas** como el odontograma: caras, símbolos de diente completo y el tramo de prótesis que lo cruza, con la misma animación. En celular la cabecera ("Diente N" + "Listo") queda fija con un diente pequeño de 44 px, porque la paleta obliga a desplazarse. Se quitan las transiciones entre páginas (`withViewTransitions`) por L-019. | Carlos delegó la decisión en Claude ("solo si es mejor experiencia") |
+| D-062 | 2026-10-25 | Historia clínica (T7, plan aprobado):
+- La pestaña "Historia clínica" sigue el orden del Word: encabezado con lugar y fecha de apertura y los datos del paciente (de su ficha), motivo, enfermedad actual, signos vitales, antecedentes, declaración y firma, examen estomatognático, odontograma e indicadores. Arriba, accesos a cada sección.
+- **Se guarda con un botón**, en una barra que aparece solo con cambios, y avisa al salir con cambios sin guardar. El odontograma sigue guardando cada marca al momento.
+- **Antecedentes en tres estados:** sin responder, Sí y No. "Especifique" aparece y se guarda solo con Sí.
+- **La firma no bloquea guardar.** Firmar guarda antes la historia; la base copia los antecedentes guardados en la firma (la pantalla no puede mandarlos), y si cambian, la historia pide firmar de nuevo (D-052). Las firmas viejas quedan en la base.
+- Firma en hoja a pantalla completa con `signature_pad`, PNG en el bucket privado `firma` (sin sobrescribir ni borrar). | Carlos aprobó el plan y las 4 decisiones |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -188,6 +194,7 @@
 - L-017 · 2026-10-25 · Un `prettier --write "src/app/**"` reformateó 30 archivos que no se tocaban, incluido el generado `database.types.ts` → Pasar Prettier solo a los archivos editados en la tarea y revisar `git diff --stat` antes de verificar. Y al editar texto con `String.replace` en Node, usar índices o una función: un `$` en el texto de reemplazo se interpreta como patrón.
 - L-018 · 2026-10-25 · **Se repitió L-012:** una e2e con `getByText(/^Paciente registrado · N° d+$/)` falló aunque el texto estaba (el aviso lleva un ícono y espacios) → En las e2e nunca anclar con `^` o `$` un texto de la plantilla; usar `getByRole(...).filter({ hasText: /…/ })` o `data-testid`. Por repetirse, se propone subirla a `.claude/rules/verificacion.md`.
 - L-019 · 2026-10-25 · Con `withViewTransitions` del router, Configuración en iPad (WebKit) quedó en "Cargando…" en 4 de 12 repeticiones; sin la transición pasó 12 de 12 → No usar View Transitions mientras el iPad (Safari/WebKit) sea el dispositivo principal. Si una e2e de WebKit falla dos veces en corridas completas, repetirla con `--repeat-each=6 --project=ipad-horizontal` antes de llamarla intermitente.
+- L-020 · 2026-10-25 · `npm run db:types` vacía `database.types.ts` un momento al regenerarlo y `ng serve` quedó con errores viejos aunque el build pasaba → Después de `db:types`, si el navegador muestra la versión anterior, revisar `preview_logs` y reiniciar el servidor de desarrollo antes de buscar el error en el código.
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
@@ -259,3 +266,8 @@
   - La prótesis total ahora cuenta como "pasa por este diente" en toda su fila (lista de marcas y nombre accesible del diente).
   - Se quitaron las transiciones entre páginas (L-019).
   - Pruebas: 95 unitarias, 85 pgTAP y 82 e2e.
+- **2026-10-25:** T7 (D-062).
+  - Migración `historia_clinica` (una por paciente, se edita y no se borra) y `firma` (solo inserción, foto de los antecedentes al firmar) con el bucket privado `firma`; 30 pgTAP nuevas (115 en total).
+  - Pantalla de la historia con control segmentado compartido (Sí/No, 0-3), hoja de firma compartida (`shared/signature-sheet`, servirá para T8) y aviso de cambios sin guardar.
+  - Arreglada la pestaña activa de la ficha, que no se distinguía.
+  - Pruebas: 107 unitarias, 115 pgTAP y 94 e2e.

@@ -37,6 +37,76 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"firma": {
+                  Row: {
+                    "antecedentes": Json | null,"clinica_id": string,"firmado_en": string,"id": string,"paciente_id": string,"registrado_por": string | null,"ruta": string,"tipo": Database["public"]['Enums']["firma_tipo"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "antecedentes"?: Json | null,"clinica_id"?: string,"firmado_en"?: string,"id"?: string,"paciente_id": string,"registrado_por"?: string | null,"ruta": string,"tipo": Database["public"]['Enums']["firma_tipo"]
+                  }
+                  Update: {
+                    "antecedentes"?: Json | null,"clinica_id"?: string,"firmado_en"?: string,"id"?: string,"paciente_id"?: string,"registrado_por"?: string | null,"ruta"?: string,"tipo"?: Database["public"]['Enums']["firma_tipo"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "firma_clinica_id_fkey"
+      columns: ["clinica_id"]
+isOneToOne: false
+      referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "firma_paciente_id_fkey"
+      columns: ["paciente_id"]
+isOneToOne: false
+      referencedRelation: "paciente"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "firma_registrado_por_fkey"
+      columns: ["registrado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"historia_clinica": {
+                  Row: {
+                    "actualizado_en": string | null,"actualizado_por": string | null,"alergias": boolean | null,"alergias_detalle": string | null,"antecedentes_familiares": string | null,"atm": string | null,"calculo": number | null,"carrillos": string | null,"clinica_id": string,"creado_en": string,"creado_por": string | null,"diabetes": boolean | null,"embarazada": boolean | null,"enfermedad_actual": string | null,"enfermedad_importante": boolean | null,"enfermedad_importante_detalle": string | null,"enfermedad_periodontal": Database["public"]['Enums']["enfermedad_periodontal"] | null,"enfermedades_cardiacas": boolean | null,"enfermedades_cardiacas_detalle": string | null,"epilepsia": boolean | null,"examen_observaciones": string | null,"fecha_apertura": string,"fluorosis": string | null,"ganglios": string | null,"gingivitis": number | null,"glandulas_salivales": string | null,"hepatitis": boolean | null,"hipertension": boolean | null,"id": string,"labios": string | null,"lengua": string | null,"mala_oclusion": string | null,"maxilar_inferior": string | null,"maxilar_superior": string | null,"mejillas": string | null,"motivo_consulta": string | null,"paciente_id": string,"paladar": string | null,"piso": string | null,"placa": number | null,"problemas_cicatrizacion": boolean | null,"signos_vitales": string | null,"total_dientes": number | null,"trastornos_gastrointestinales": boolean | null,"tratamiento_medico": boolean | null,"tratamiento_medico_detalle": string | null,"vih_sida": boolean | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string | null,"actualizado_por"?: string | null,"alergias"?: boolean | null,"alergias_detalle"?: string | null,"antecedentes_familiares"?: string | null,"atm"?: string | null,"calculo"?: number | null,"carrillos"?: string | null,"clinica_id"?: string,"creado_en"?: string,"creado_por"?: string | null,"diabetes"?: boolean | null,"embarazada"?: boolean | null,"enfermedad_actual"?: string | null,"enfermedad_importante"?: boolean | null,"enfermedad_importante_detalle"?: string | null,"enfermedad_periodontal"?: Database["public"]['Enums']["enfermedad_periodontal"] | null,"enfermedades_cardiacas"?: boolean | null,"enfermedades_cardiacas_detalle"?: string | null,"epilepsia"?: boolean | null,"examen_observaciones"?: string | null,"fecha_apertura"?: string,"fluorosis"?: string | null,"ganglios"?: string | null,"gingivitis"?: number | null,"glandulas_salivales"?: string | null,"hepatitis"?: boolean | null,"hipertension"?: boolean | null,"id"?: string,"labios"?: string | null,"lengua"?: string | null,"mala_oclusion"?: string | null,"maxilar_inferior"?: string | null,"maxilar_superior"?: string | null,"mejillas"?: string | null,"motivo_consulta"?: string | null,"paciente_id": string,"paladar"?: string | null,"piso"?: string | null,"placa"?: number | null,"problemas_cicatrizacion"?: boolean | null,"signos_vitales"?: string | null,"total_dientes"?: number | null,"trastornos_gastrointestinales"?: boolean | null,"tratamiento_medico"?: boolean | null,"tratamiento_medico_detalle"?: string | null,"vih_sida"?: boolean | null
+                  }
+                  Update: {
+                    "actualizado_en"?: string | null,"actualizado_por"?: string | null,"alergias"?: boolean | null,"alergias_detalle"?: string | null,"antecedentes_familiares"?: string | null,"atm"?: string | null,"calculo"?: number | null,"carrillos"?: string | null,"clinica_id"?: string,"creado_en"?: string,"creado_por"?: string | null,"diabetes"?: boolean | null,"embarazada"?: boolean | null,"enfermedad_actual"?: string | null,"enfermedad_importante"?: boolean | null,"enfermedad_importante_detalle"?: string | null,"enfermedad_periodontal"?: Database["public"]['Enums']["enfermedad_periodontal"] | null,"enfermedades_cardiacas"?: boolean | null,"enfermedades_cardiacas_detalle"?: string | null,"epilepsia"?: boolean | null,"examen_observaciones"?: string | null,"fecha_apertura"?: string,"fluorosis"?: string | null,"ganglios"?: string | null,"gingivitis"?: number | null,"glandulas_salivales"?: string | null,"hepatitis"?: boolean | null,"hipertension"?: boolean | null,"id"?: string,"labios"?: string | null,"lengua"?: string | null,"mala_oclusion"?: string | null,"maxilar_inferior"?: string | null,"maxilar_superior"?: string | null,"mejillas"?: string | null,"motivo_consulta"?: string | null,"paciente_id"?: string,"paladar"?: string | null,"piso"?: string | null,"placa"?: number | null,"problemas_cicatrizacion"?: boolean | null,"signos_vitales"?: string | null,"total_dientes"?: number | null,"trastornos_gastrointestinales"?: boolean | null,"tratamiento_medico"?: boolean | null,"tratamiento_medico_detalle"?: string | null,"vih_sida"?: boolean | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "historia_clinica_actualizado_por_fkey"
+      columns: ["actualizado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "historia_clinica_clinica_id_fkey"
+      columns: ["clinica_id"]
+isOneToOne: false
+      referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "historia_clinica_creado_por_fkey"
+      columns: ["creado_por"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "historia_clinica_paciente_id_fkey"
+      columns: ["paciente_id"]
+isOneToOne: true
+      referencedRelation: "paciente"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"horario_atencion": {
                   Row: {
                     "abre": string,"cierra": string,"clinica_id": string,"dia_semana": number
@@ -178,7 +248,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
+            "canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","enfermedad_periodontal": "leve"|"moderada"|"severa","firma_tipo": "declaracion","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -298,7 +368,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
+            "canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"enfermedad_periodontal": ["leve", "moderada", "severa"],"firma_tipo": ["declaracion"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
           }
         }
 } as const

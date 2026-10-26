@@ -6,11 +6,11 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T7 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T8 (evoluciones). La migración de T7 (`20261025100000_historia_clinica.sql`, con el bucket `firma`) falta llevarla a la nube con `db push`.
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T7 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T8 (evoluciones). Antes de T8 van los bloques de D-063 (hechos: 1 y 2). La nube tiene las 5 migraciones (verificado con `supabase migration list --linked`, 2026-10-26).
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
-- **Última actualización:** 2026-10-25.
+- **Última actualización:** 2026-10-26.
 
 ## Contexto clave (no cambia)
 
@@ -197,6 +197,7 @@
 - L-019 · 2026-10-25 · Con `withViewTransitions` del router, Configuración en iPad (WebKit) quedó en "Cargando…" en 4 de 12 repeticiones; sin la transición pasó 12 de 12 → No usar View Transitions mientras el iPad (Safari/WebKit) sea el dispositivo principal. Si una e2e de WebKit falla dos veces en corridas completas, repetirla con `--repeat-each=6 --project=ipad-horizontal` antes de llamarla intermitente.
 - L-020 · 2026-10-25 · `npm run db:types` vacía `database.types.ts` un momento al regenerarlo y `ng serve` quedó con errores viejos aunque el build pasaba → Después de `db:types`, si el navegador muestra la versión anterior, revisar `preview_logs` y reiniciar el servidor de desarrollo antes de buscar el error en el código.
 - L-021 · 2026-10-25 · Con el servidor de desarrollo del panel abierto, `npm run verify` tardó 5 min y dos e2e de iPad pasaron de 30 s; solo en iPad y sin ese servidor pasaron todas → Antes de `verify`, detener el servidor del panel (`preview_stop`). Una e2e con dos páginas abiertas lleva `test.slow()`, y las revisiones de muchos controles se miden en un solo `page.evaluate`.
+- L-022 · 2026-10-26 · El lockfile hecho en Windows no tenía las dependencias empaquetadas de `@tailwindcss/oxide-wasm32-wasi`, que suelen romper `npm ci` en Linux (CI) → Antes de tocar la CI o agregar dependencias, correr `npm install --package-lock-only --ignore-scripts` y versionar el lockfile si cambia (solo agrega entradas, no cambia versiones).
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
@@ -274,3 +275,4 @@
   - Arreglada la pestaña activa de la ficha, que no se distinguía.
   - Pruebas: 107 unitarias, 115 pgTAP y 94 e2e.
 - **2026-10-25:** Auditoría técnica (16/20) y plan D-063. Bloque 1 (robustez): conflicto entre dispositivos, errores comunes, reintento de la firma y diálogo compartido. Pruebas: 119 unitarias, 115 pgTAP y 97 e2e.
+- **2026-10-26:** Bloque 2 (CI): `.github/workflows/verificar.yml` corre lint, build, unitarias y pgTAP (`supabase db start` + `test db`) en cada push y PR a main. Las e2e siguen locales. La CI no bloquea el despliegue de Cloudflare: solo avisa. Lockfile completado (L-022).

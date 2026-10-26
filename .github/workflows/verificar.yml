@@ -1,0 +1,49 @@
+# Revisa cada push y cada pull request a main antes de que el cambio llegue a la demo.
+# Las e2e (Playwright en iPad, PC y celular) siguen corriendo en local con `npm run verify`:
+# WebKit en CI es lento y necesitan Supabase completo con el seed.
+name: Verificar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Un push nuevo cancela la revisión anterior de la misma rama
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Lint, build y pruebas unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm test
+
+  base:
+    name: Base de datos (migraciones y pgTAP)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      # Solo Postgres (los runners de GitHub traen Docker): aplica las migraciones desde cero y el seed
+      - run: npx supabase db start
+      - run: npx supabase test db

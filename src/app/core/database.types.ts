@@ -23,7 +23,39 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "clinica": {
+            "auditoria": {
+                  Row: {
+                    "accion": Database["public"]['Enums']["auditoria_accion"],"clinica_id": string,"detalle": Json | null,"id": number,"paciente_id": string | null,"registrado_en": string,"registro_id": string | null,"tabla": string,"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accion": Database["public"]['Enums']["auditoria_accion"],"clinica_id": string,"detalle"?: Json | null,"id"?: never,"paciente_id"?: string | null,"registrado_en"?: string,"registro_id"?: string | null,"tabla": string,"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "accion"?: Database["public"]['Enums']["auditoria_accion"],"clinica_id"?: string,"detalle"?: Json | null,"id"?: never,"paciente_id"?: string | null,"registrado_en"?: string,"registro_id"?: string | null,"tabla"?: string,"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "auditoria_clinica_id_fkey"
+      columns: ["clinica_id"]
+isOneToOne: false
+      referencedRelation: "clinica"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "auditoria_paciente_id_fkey"
+      columns: ["paciente_id"]
+isOneToOne: false
+      referencedRelation: "paciente"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "auditoria_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "usuario"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"clinica": {
                   Row: {
                     "ciudad": string | null,"creado_en": string,"direccion": string | null,"encabezado_linea_1": string | null,"encabezado_linea_2": string | null,"id": string,"logo_ruta": string | null,"nombre_comercial": string,"pausa_fin": string | null,"pausa_inicio": string | null,"telefono": string | null,"ultimo_numero_historia": number
                   }
@@ -245,10 +277,13 @@ isOneToOne: false
           Functions: {
             "guardar_horario":
 { Args: { "p_dias": Json,"p_pausa_fin"?: string,"p_pausa_inicio"?: string }; Returns: undefined
+                           },
+"registrar_apertura":
+{ Args: { "p_paciente": string }; Returns: undefined
                            }
           }
           Enums: {
-            "canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","enfermedad_periodontal": "leve"|"moderada"|"severa","firma_tipo": "declaracion","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
+            "auditoria_accion": "crear"|"editar"|"firmar"|"marcar"|"anular"|"abrir","canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","enfermedad_periodontal": "leve"|"moderada"|"severa","firma_tipo": "declaracion","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -368,7 +403,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"enfermedad_periodontal": ["leve", "moderada", "severa"],"firma_tipo": ["declaracion"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
+            "auditoria_accion": ["crear", "editar", "firmar", "marcar", "anular", "abrir"],"canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"enfermedad_periodontal": ["leve", "moderada", "severa"],"firma_tipo": ["declaracion"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
           }
         }
 } as const

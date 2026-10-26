@@ -1,5 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth-service';
+import { AUDITORIA_TEXTS } from '../auditoria/texts';
 import { ClinicDataForm } from './clinic-data-form';
 import { ClinicSettingsService } from './clinic-settings-service';
 import type { Configuracion, DatosClinica } from './models';
@@ -10,7 +12,7 @@ import { SETTINGS_TEXTS } from './texts';
 /** Configuración de la clínica (RF-04) y lista de servicios (RF-15). Ambas usuarias la editan (D-032). */
 @Component({
   selector: 'app-settings-page',
-  imports: [ClinicDataForm, ScheduleForm, ServicesList],
+  imports: [ClinicDataForm, RouterLink, ScheduleForm, ServicesList],
   templateUrl: './settings-page.html',
 })
 export class SettingsPage implements OnInit {
@@ -18,6 +20,7 @@ export class SettingsPage implements OnInit {
   private readonly settings = inject(ClinicSettingsService);
 
   protected readonly texts = SETTINGS_TEXTS;
+  protected readonly actividad = AUDITORIA_TEXTS.settingsCard;
   protected readonly state = signal<'loading' | 'error' | 'ready'>('loading');
   protected readonly config = signal<Configuracion | null>(null);
 

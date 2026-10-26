@@ -3,6 +3,7 @@ import { signedInGuard, signedOutGuard } from './core/auth/guards';
 import { AUTH_TEXTS } from './core/auth/texts';
 import { Shell } from './core/layout/shell';
 import { LAYOUT_TEXTS, pageTitle } from './core/layout/texts';
+import { AUDITORIA_TEXTS } from './features/auditoria/texts';
 import { PATIENTS_TEXTS } from './features/pacientes/texts';
 import { unsavedChangesGuard } from './shared/unsaved-changes';
 
@@ -83,6 +84,12 @@ export const routes: Routes = [
         title: pageTitle(LAYOUT_TEXTS.nav.settings),
         loadComponent: () =>
           import('./features/configuracion/settings-page').then((m) => m.SettingsPage),
+      },
+      {
+        path: 'configuracion/actividad',
+        title: pageTitle(AUDITORIA_TEXTS.heading),
+        loadComponent: () =>
+          import('./features/auditoria/activity-page').then((m) => m.ActivityPage),
       },
     ],
   },

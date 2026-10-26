@@ -13,6 +13,7 @@ import { CurrentPatient } from './current-patient';
 import { fullName, patientAge } from './display';
 import { REGISTERED_STATE } from './navigation-state';
 import { isAppError } from '../../core/app-error';
+import { AuditoriaService } from '../auditoria/auditoria-service';
 import { PatientsService } from './patients-service';
 import { PATIENTS_TEXTS } from './texts';
 
@@ -29,6 +30,7 @@ const REGISTERED_MS = 6000;
 export class PatientPage {
   private readonly patients = inject(PatientsService);
   private readonly current = inject(CurrentPatient);
+  private readonly auditoria = inject(AuditoriaService);
 
   /** Viene de la ruta /pacientes/:id. */
   readonly id = input.required<string>();
@@ -71,6 +73,8 @@ export class PatientPage {
     try {
       this.current.paciente.set(await this.patients.get(id));
       this.state.set('ready');
+      // Constancia de quién abrió la ficha (AM 5216); si falla, la ficha se sigue mostrando
+      this.auditoria.registerOpening(id).catch(() => undefined);
     } catch (error) {
       this.state.set(isAppError(error, 'not-found') ? 'not-found' : 'error');
     }

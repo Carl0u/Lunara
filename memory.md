@@ -6,7 +6,7 @@
 
 ## Estado actual
 
-- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T7 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T8 (evoluciones). Antes de T8 van los bloques de D-063 (hechos: 1 y 2). La nube tiene las 5 migraciones (verificado con `supabase migration list --linked`, 2026-10-26).
+- **Fase:** demo en construcción. Plan T0–T12 (ver el registro de sesiones). **T0 a T7 hechos** (cada migración la lleva Carlos a la nube con `db push` antes del `git push`). La demo está publicada en https://lunara.cespinozac05.workers.dev (D-054). Siguiente: T8 (evoluciones). Antes de T8 van los bloques de D-063 (hechos: 1, 2 y 3). Falta llevar a la nube la migración del bloque 3 (`20261026100000_auditoria.sql`) con `db push`. La nube tiene las 5 migraciones (verificado con `supabase migration list --linked`, 2026-10-26).
 - **Proyecto Supabase de la demo (en la nube):** ref `zbspbiqsdarfkiyvusnt`, región São Paulo, plan gratuito, a nombre de Carlos (D-039). Sus usuarias tienen contraseñas propias, distintas de las del seed, y solo Carlos las conoce.
 - **Siguiente hito:** demo funcional con datos ficticios en ~1 semana (estimado, no fijo).
 - **Documento de alcance:** "Lunara — Alcance y requisitos (v0.2)" en Claude Docs (2026-10-24), alineado con D-001 a D-037. Ante cualquier diferencia, manda este archivo.
@@ -118,6 +118,7 @@
 - **La firma no bloquea guardar.** Firmar guarda antes la historia; la base copia los antecedentes guardados en la firma (la pantalla no puede mandarlos), y si cambian, la historia pide firmar de nuevo (D-052). Las firmas viejas quedan en la base.
 - Firma en hoja a pantalla completa con `signature_pad`, PNG en el bucket privado `firma` (sin sobrescribir ni borrar). | Carlos aprobó el plan y las 4 decisiones |
 | D-063 | 2026-10-25 | Plan tras la auditoría técnica (16/20), en 8 bloques: 1 robustez · 2 CI · 3 registro de auditoría (cambios por triggers y aperturas de ficha; lo ven las dos usuarias; nadie lo borra) · 4 usuarias desde Configuración con Edge Function (crear, restablecer contraseña con cambio obligatorio al entrar, desactivar salvo la propietaria, cambiar sus propios datos) · 6 firma revisable (grande, siempre visible, con historial) · 5 adaptar · 7 pulido UX/UI · 8 animaciones sutiles (sin View Transitions). Bloque 1 hecho: la historia no se sobrescribe entre dispositivos (versión por `actualizado_en`, aviso y "Recargar"), errores con un modelo común (`core/app-error.ts`), firma que se reintenta sin dejar imágenes sueltas y diálogo compartido (`shared/dialog/dialog-focus.ts`). | Carlos aprobó el plan y las decisiones recomendadas |
+| D-064 | 2026-10-26 | Registro de auditoría (bloque 3 de D-063): tabla `auditoria` de solo inserción (sin UPDATE, DELETE ni TRUNCATE para nadie). Triggers registran crear y editar de paciente e historia, firmas, y marcas y anulaciones del odontograma. Al **editar** se guarda cada campo cambiado **con su valor anterior y el nuevo** (sin la autoría, que cambia sola), para poder reconstruir la historia; la pantalla solo muestra qué campos cambiaron. La **apertura de una ficha** se registra una vez cada 10 minutos por usuaria y paciente. Lo hecho desde el panel de Supabase queda sin usuaria ("Panel de Supabase"). Pantalla: Configuración → "Registro de actividad", por día, buscable por paciente. | Carlos aprobó el bloque (D-063); los detalles los decidió Claude |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -276,3 +277,4 @@
   - Pruebas: 107 unitarias, 115 pgTAP y 94 e2e.
 - **2026-10-25:** Auditoría técnica (16/20) y plan D-063. Bloque 1 (robustez): conflicto entre dispositivos, errores comunes, reintento de la firma y diálogo compartido. Pruebas: 119 unitarias, 115 pgTAP y 97 e2e.
 - **2026-10-26:** Bloque 2 (CI): `.github/workflows/verificar.yml` corre lint, build, unitarias y pgTAP (`supabase db start` + `test db`) en cada push y PR a main. Las e2e siguen locales. La CI no bloquea el despliegue de Cloudflare: solo avisa. Lockfile completado (L-022).
+- **2026-10-26:** Bloque 3 (D-064): migración `auditoria` con triggers y `registrar_apertura`, 22 pgTAP nuevas (137 en total); pantalla "Registro de actividad". Pruebas: 123 unitarias, 137 pgTAP y 103 e2e.

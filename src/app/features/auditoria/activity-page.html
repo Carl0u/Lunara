@@ -1,0 +1,116 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-5">
+  <a
+    routerLink="/configuracion"
+    class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-brand-700"
+  >
+    <span aria-hidden="true">←</span> {{ texts.back }}
+  </a>
+
+  <header>
+    <h1 class="text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
+      {{ texts.heading }}
+    </h1>
+    <p class="mt-1 text-stone-600">{{ texts.intro }}</p>
+  </header>
+
+  <div>
+    <label for="buscar-actividad" class="field-label">{{ texts.searchLabel }}</label>
+    <div class="relative mt-1">
+      <svg
+        viewBox="0 0 20 20"
+        class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-stone-400"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        aria-hidden="true"
+      >
+        <circle cx="9" cy="9" r="5.5" />
+        <path d="M13.2 13.2 17 17" stroke-linecap="round" />
+      </svg>
+      <input
+        id="buscar-actividad"
+        type="search"
+        class="field-input mt-0 pl-10"
+        autocomplete="off"
+        [placeholder]="texts.searchPlaceholder"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+    </div>
+  </div>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p role="status" class="text-stone-600">{{ texts.loading }}</p>
+    }
+    @case ('error') {
+      <div role="alert" class="card flex flex-wrap items-center gap-3">
+        <p class="flex-1 text-red-700">{{ texts.loadError }}</p>
+        <button type="button" class="btn-secondary" (click)="load()">{{ texts.retry }}</button>
+      </div>
+    }
+    @case ('ready') {
+      @if (dias().length === 0) {
+        <p class="card text-stone-700">{{ emptyMessage() }}</p>
+      } @else {
+        <div class="flex flex-col gap-6" data-testid="registro-actividad">
+          @for (dia of dias(); track dia.clave) {
+            <section [attr.aria-labelledby]="'dia-' + dia.clave">
+              <h2
+                [id]="'dia-' + dia.clave"
+                class="mb-2 text-sm font-semibold text-stone-600 tabular-nums"
+              >
+                {{ dia.titulo }}
+              </h2>
+              <ol class="card divide-y divide-stone-100 p-0 md:p-0">
+                @for (fila of dia.filas; track fila.id) {
+                  <li class="flex gap-4 px-4 py-3 md:px-6">
+                    <time
+                      [attr.datetime]="fila.registradoEn"
+                      class="w-12 shrink-0 pt-0.5 text-sm text-stone-500 tabular-nums"
+                    >
+                      {{ fila.registradoEn | date: 'HH:mm' }}
+                    </time>
+                    <div class="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <p class="text-stone-900">
+                        <span class="font-semibold">{{ fila.usuaria }}</span>
+                        · {{ fila.texto }}
+                      </p>
+                      @if (fila.paciente; as p) {
+                        <a
+                          [routerLink]="['/pacientes', p.id]"
+                          class="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-brand-700"
+                        >
+                          {{ p.nombre }}
+                          <span class="font-normal text-stone-500 tabular-nums">{{
+                            texts.historyNumber(p.numeroHistoria)
+                          }}</span>
+                        </a>
+                      }
+                    </div>
+                  </li>
+                }
+              </ol>
+            </section>
+          }
+        </div>
+
+        @if (hayMas()) {
+          <div class="flex flex-col items-start gap-2">
+            @if (moreError()) {
+              <p role="alert" class="text-sm text-red-700">{{ texts.loadError }}</p>
+            }
+            <button
+              type="button"
+              class="btn-secondary"
+              [disabled]="loadingMore()"
+              (click)="loadMore()"
+            >
+              {{ loadingMore() ? texts.loadingMore : texts.more }}
+            </button>
+          </div>
+        }
+      }
+    }
+  }
+</div>

@@ -67,10 +67,10 @@
               <li>
                 <a
                   [routerLink]="tab.path"
-                  routerLinkActive="border-brand-700 text-brand-800"
+                  routerLinkActive="activa"
                   [routerLinkActiveOptions]="{ exact: tab.exact }"
                   ariaCurrentWhenActive="page"
-                  class="flex min-h-12 items-center border-b-2 border-transparent px-4 font-semibold text-stone-600 active:bg-stone-100"
+                  class="flex min-h-12 items-center border-b-2 border-transparent px-4 font-semibold text-stone-600 active:bg-stone-100 aria-[current=page]:border-brand-700 aria-[current=page]:text-brand-800"
                 >
                   {{ tab.label }}
                 </a>

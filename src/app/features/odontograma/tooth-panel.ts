@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   effect,
-  ElementRef,
   inject,
   Injector,
   input,
@@ -13,6 +12,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { DialogFocus } from '../../shared/dialog/dialog-focus';
 import { describeMarca, nombreOpcion } from './describe';
 import { bandDrawing, cubreDiente, type Drawing, toothDrawings } from './drawings';
 import { Figures } from './figures';
@@ -28,8 +28,6 @@ import { ODONTOGRAM_TEXTS } from './texts';
 const PREVIEW_PAD = 5;
 /** Media franja de prótesis, con su trazo. */
 const BAND_HALF = 8;
-const FOCUSABLE =
-  'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 interface OpcionVista extends OpcionPaleta {
   /** Nombre visible, como en la leyenda del Word. */
@@ -54,9 +52,8 @@ function vista(opcion: OpcionPaleta): OpcionVista {
  */
 @Component({
   selector: 'app-tooth-panel',
-  imports: [Figures, SymbolIcon, DatePipe, NgTemplateOutlet],
+  imports: [DialogFocus, Figures, SymbolIcon, DatePipe, NgTemplateOutlet],
   templateUrl: './tooth-panel.html',
-  host: { '(document:keydown.escape)': 'closed.emit()' },
   // La cara del diente grande se tiñe como tinta, igual que en el odontograma
   styles: `
     path[data-cara] {
@@ -95,8 +92,7 @@ export class ToothPanel {
   protected readonly paleta = this.rojo.flatMap((rojo, i) => [rojo, this.azul[i]]);
   protected readonly caras = signal<Cara[]>([]);
 
-  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  private readonly panel = viewChild.required<ElementRef<HTMLElement>>('panel');
+  private readonly dialog = viewChild(DialogFocus);
 
   private readonly temporal = computed(() => filaDe(this.diente())?.temporal ?? false);
 
@@ -173,30 +169,9 @@ export class ToothPanel {
       this.diente();
       untracked(() => {
         this.caras.set([]);
-        afterNextRender(() => this.heading().nativeElement.focus({ preventScroll: true }), {
-          injector: this.injector,
-        });
+        afterNextRender(() => this.dialog()?.focusTitle(), { injector: this.injector });
       });
     });
-  }
-
-  /** En la hoja modal, Tab y Mayús+Tab no salen del panel. */
-  protected trapFocus(event: KeyboardEvent): void {
-    if (this.docked() || event.key !== 'Tab') return;
-    const focusable = Array.from(
-      this.panel().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE),
-    );
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === this.heading().nativeElement)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 
   protected toggleCara(cara: Cara): void {

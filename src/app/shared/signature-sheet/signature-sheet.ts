@@ -10,9 +10,9 @@ import {
   viewChild,
 } from '@angular/core';
 import SignaturePad from 'signature_pad';
+import { DialogFocus } from '../dialog/dialog-focus';
 import { SIGNATURE_TEXTS } from './texts';
 
-const FOCUSABLE = 'button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 /** Trazo de bolígrafo oscuro, más fino al ir rápido como una firma en papel. */
 const PEN = { penColor: '#1c1917', minWidth: 1.2, maxWidth: 3.2 };
 
@@ -22,20 +22,21 @@ const PEN = { penColor: '#1c1917', minWidth: 1.2, maxWidth: 3.2 };
  */
 @Component({
   selector: 'app-signature-sheet',
-  host: { '(document:keydown.escape)': 'cancel()', '(window:resize)': 'fitCanvas()' },
+  imports: [DialogFocus],
+  host: { '(window:resize)': 'fitCanvas()' },
   template: `
     <section
-      #sheet
+      appDialogFocus
+      (dialogEscape)="cancel()"
       role="dialog"
       aria-modal="true"
       aria-labelledby="firma-titulo"
       data-testid="hoja-firma"
-      (keydown)="trapFocus($event)"
       class="animate-subir fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] md:px-8"
     >
       <header class="flex items-center justify-between gap-3">
         <h2
-          #heading
+          data-dialog-title
           id="firma-titulo"
           tabindex="-1"
           class="text-2xl font-semibold tracking-tight text-stone-900 outline-none"
@@ -106,22 +107,24 @@ export class SignatureSheet {
   readonly error = input<string | null>(null);
 
   readonly signed = output<Blob>();
+  /** El trazo cambió (nuevo trazo o "Borrar"): una firma subida antes ya no es esta. */
+  readonly changed = output();
   readonly cancelled = output();
 
   protected readonly texts = SIGNATURE_TEXTS;
   protected readonly empty = signal(true);
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
-  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
-  private readonly sheet = viewChild.required<ElementRef<HTMLElement>>('sheet');
   private pad: SignaturePad | null = null;
 
   constructor() {
     afterNextRender(() => {
       this.pad = new SignaturePad(this.canvas().nativeElement, PEN);
-      this.pad.addEventListener('endStroke', () => this.empty.set(this.pad?.isEmpty() ?? true));
+      this.pad.addEventListener('endStroke', () => {
+        this.empty.set(this.pad?.isEmpty() ?? true);
+        this.changed.emit();
+      });
       this.fitCanvas();
-      this.heading().nativeElement.focus();
     });
     inject(DestroyRef).onDestroy(() => this.pad?.off());
   }
@@ -142,6 +145,7 @@ export class SignatureSheet {
   protected clear(): void {
     this.pad?.clear();
     this.empty.set(true);
+    this.changed.emit();
   }
 
   protected cancel(): void {
@@ -153,23 +157,5 @@ export class SignatureSheet {
     this.canvas().nativeElement.toBlob((png) => {
       if (png) this.signed.emit(png);
     }, 'image/png');
-  }
-
-  protected trapFocus(event: KeyboardEvent): void {
-    if (event.key !== 'Tab') return;
-    const focusable = Array.from(
-      this.sheet().nativeElement.querySelectorAll<HTMLElement>(FOCUSABLE),
-    );
-    if (focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === this.heading().nativeElement)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
   }
 }

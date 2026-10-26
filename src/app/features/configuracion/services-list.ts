@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { ClinicSettingsService, SettingsError } from './clinic-settings-service';
+import { isAppError } from '../../core/app-error';
+import { ClinicSettingsService } from './clinic-settings-service';
 import type { Servicio } from './models';
 import { SETTINGS_TEXTS } from './texts';
 
@@ -102,7 +103,7 @@ export class ServicesList implements OnInit {
     try {
       await action();
     } catch (error) {
-      const kind = error instanceof SettingsError ? error.kind : 'failed';
+      const kind = isAppError(error, 'duplicate') ? 'duplicate' : 'failed';
       this.error.set({ row, kind });
     } finally {
       this.busy.set(null);

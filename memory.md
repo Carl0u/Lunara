@@ -117,6 +117,7 @@
 - **Antecedentes en tres estados:** sin responder, Sí y No. "Especifique" aparece y se guarda solo con Sí.
 - **La firma no bloquea guardar.** Firmar guarda antes la historia; la base copia los antecedentes guardados en la firma (la pantalla no puede mandarlos), y si cambian, la historia pide firmar de nuevo (D-052). Las firmas viejas quedan en la base.
 - Firma en hoja a pantalla completa con `signature_pad`, PNG en el bucket privado `firma` (sin sobrescribir ni borrar). | Carlos aprobó el plan y las 4 decisiones |
+| D-063 | 2026-10-25 | Plan tras la auditoría técnica (16/20), en 8 bloques: 1 robustez · 2 CI · 3 registro de auditoría (cambios por triggers y aperturas de ficha; lo ven las dos usuarias; nadie lo borra) · 4 usuarias desde Configuración con Edge Function (crear, restablecer contraseña con cambio obligatorio al entrar, desactivar salvo la propietaria, cambiar sus propios datos) · 6 firma revisable (grande, siempre visible, con historial) · 5 adaptar · 7 pulido UX/UI · 8 animaciones sutiles (sin View Transitions). Bloque 1 hecho: la historia no se sobrescribe entre dispositivos (versión por `actualizado_en`, aviso y "Recargar"), errores con un modelo común (`core/app-error.ts`), firma que se reintenta sin dejar imágenes sueltas y diálogo compartido (`shared/dialog/dialog-focus.ts`). | Carlos aprobó el plan y las decisiones recomendadas |
 
 ## Propuestas sin confirmar (P-) — NO implementar todavía
 
@@ -195,6 +196,7 @@
 - L-018 · 2026-10-25 · **Se repitió L-012:** una e2e con `getByText(/^Paciente registrado · N° d+$/)` falló aunque el texto estaba (el aviso lleva un ícono y espacios) → En las e2e nunca anclar con `^` o `$` un texto de la plantilla; usar `getByRole(...).filter({ hasText: /…/ })` o `data-testid`. Por repetirse, se propone subirla a `.claude/rules/verificacion.md`.
 - L-019 · 2026-10-25 · Con `withViewTransitions` del router, Configuración en iPad (WebKit) quedó en "Cargando…" en 4 de 12 repeticiones; sin la transición pasó 12 de 12 → No usar View Transitions mientras el iPad (Safari/WebKit) sea el dispositivo principal. Si una e2e de WebKit falla dos veces en corridas completas, repetirla con `--repeat-each=6 --project=ipad-horizontal` antes de llamarla intermitente.
 - L-020 · 2026-10-25 · `npm run db:types` vacía `database.types.ts` un momento al regenerarlo y `ng serve` quedó con errores viejos aunque el build pasaba → Después de `db:types`, si el navegador muestra la versión anterior, revisar `preview_logs` y reiniciar el servidor de desarrollo antes de buscar el error en el código.
+- L-021 · 2026-10-25 · Con el servidor de desarrollo del panel abierto, `npm run verify` tardó 5 min y dos e2e de iPad pasaron de 30 s; solo en iPad y sin ese servidor pasaron todas → Antes de `verify`, detener el servidor del panel (`preview_stop`). Una e2e con dos páginas abiertas lleva `test.slow()`, y las revisiones de muchos controles se miden en un solo `page.evaluate`.
 - L-013 · 2026-10-24 · `supabase gen types` marca como obligatoria en el insert una columna NOT NULL sin default aunque la llene un trigger (`numero_historia`) → Darle un `default` a esas columnas para no forzar tipos en TypeScript.
 
 ## Registro de sesiones
@@ -271,3 +273,4 @@
   - Pantalla de la historia con control segmentado compartido (Sí/No, 0-3), hoja de firma compartida (`shared/signature-sheet`, servirá para T8) y aviso de cambios sin guardar.
   - Arreglada la pestaña activa de la ficha, que no se distinguía.
   - Pruebas: 107 unitarias, 115 pgTAP y 94 e2e.
+- **2026-10-25:** Auditoría técnica (16/20) y plan D-063. Bloque 1 (robustez): conflicto entre dispositivos, errores comunes, reintento de la firma y diálogo compartido. Pruebas: 119 unitarias, 115 pgTAP y 97 e2e.

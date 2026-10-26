@@ -12,7 +12,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CurrentPatient } from './current-patient';
 import { fullName, patientAge } from './display';
 import { REGISTERED_STATE } from './navigation-state';
-import { PatientError, PatientsService } from './patients-service';
+import { isAppError } from '../../core/app-error';
+import { PatientsService } from './patients-service';
 import { PATIENTS_TEXTS } from './texts';
 
 /** Cuánto se ve "Paciente registrado". */
@@ -71,9 +72,7 @@ export class PatientPage {
       this.current.paciente.set(await this.patients.get(id));
       this.state.set('ready');
     } catch (error) {
-      this.state.set(
-        error instanceof PatientError && error.kind === 'not-found' ? 'not-found' : 'error',
-      );
+      this.state.set(isAppError(error, 'not-found') ? 'not-found' : 'error');
     }
   }
 }

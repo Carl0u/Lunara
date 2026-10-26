@@ -103,13 +103,16 @@ test('la historia sigue el orden del Word, se guarda y se conserva al recargar',
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
-  for (const control of await page
-    .locator('main form button, main form input, main form textarea')
-    .all()) {
-    if (!(await control.isVisible())) continue;
-    const caja = await control.boundingBox();
-    expect(caja?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
-  }
+  // Una sola medición en la página: control por control, WebKit pasa de los 30 s
+  const bajos = await page.evaluate((minimo) => {
+    const controles = document.querySelectorAll<HTMLElement>(
+      'main form button, main form input, main form textarea',
+    );
+    return Array.from(controles)
+      .filter((c) => c.offsetParent !== null && c.getBoundingClientRect().height < minimo)
+      .map((c) => c.outerHTML.slice(0, 80));
+  }, MIN_TOUCH_TARGET_PX);
+  expect(bajos).toEqual([]);
   // Captura de la ventana: el contenido se desplaza dentro de <main> (L-011)
   await page.screenshot({ path: `test-results/capturas/${testInfo.project.name}-historia.png` });
 });
@@ -146,7 +149,7 @@ test('el paciente firma la declaración con el dedo y se pide firma nueva si cam
     /Firmada el \d{2}\/\d{2}\/\d{4}/,
   );
   await expect(declaracion.getByRole('img', { name: 'Firma del paciente' })).toBeVisible();
-  await expect(estadoGuardado(page)).not.toHaveText('Cambios sin guardar');
+  await expect(page.getByText('Cambios sin guardar')).toBeHidden();
   await declaracion.screenshot({
     path: `test-results/capturas/${testInfo.project.name}-firma-vigente.png`,
   });
@@ -175,4 +178,31 @@ test('avisa antes de salir de la historia con cambios sin guardar', async ({ pag
   page.once('dialog', (dialogo) => void dialogo.accept());
   await pestanas.getByRole('link', { name: 'Datos' }).click();
   await expect(page.getByLabel('Motivo de consulta')).toBeHidden();
+});
+
+test('no sobrescribe lo que otro dispositivo guardó después de abrir la historia', async ({
+  page,
+  context,
+}) => {
+  // Dos páginas abiertas: en WebKit tarda más que el límite normal
+  test.slow();
+  await abrirHistoria(page, 'Historia conflicto');
+  const url = page.url();
+  // La misma odontóloga con la historia abierta en otro dispositivo (iPad y PC)
+  const otra = await context.newPage();
+  await otra.goto(url);
+  await expect(otra.getByLabel('Motivo de consulta')).toBeVisible();
+
+  await otra.getByLabel('Motivo de consulta').fill('Escrito en el otro dispositivo');
+  await otra.getByRole('button', { name: 'Guardar' }).click();
+  await expect(estadoGuardado(otra)).toHaveText('Guardado');
+
+  await page.getByLabel('Motivo de consulta').fill('Escrito aquí, sin recargar');
+  await page.getByRole('button', { name: 'Guardar' }).click();
+  await expect(estadoGuardado(page)).toContainText('se guardó en otro dispositivo');
+  await page.screenshot({
+    path: `test-results/capturas/${test.info().project.name}-historia-conflicto.png`,
+  });
+  await page.getByRole('button', { name: 'Recargar la historia' }).click();
+  await expect(page.getByLabel('Motivo de consulta')).toHaveValue('Escrito en el otro dispositivo');
 });

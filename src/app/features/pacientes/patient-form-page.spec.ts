@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import type { Paciente } from './models';
 import { PatientFormPage } from './patient-form-page';
-import { PatientError, PatientsService } from './patients-service';
+import { AppError } from '../../core/app-error';
+import { PatientsService } from './patients-service';
 import { PATIENTS_TEXTS } from './texts';
 
 const SAVED: Paciente = {
@@ -118,7 +119,7 @@ describe('PatientFormPage', () => {
   it('si el documento ya existe, muestra el paciente que lo tiene', async () => {
     const { patients, element, fillValid, submit } = await render();
     patients.create.mockRejectedValue(
-      new PatientError('duplicate', { id: 'p-9', nombreCompleto: 'Ana Prueba', numeroHistoria: 3 }),
+      new AppError('duplicate', { id: 'p-9', nombreCompleto: 'Ana Prueba', numeroHistoria: 3 }),
     );
     await fillValid();
     await submit();

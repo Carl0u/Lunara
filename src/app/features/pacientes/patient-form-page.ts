@@ -8,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { isAppError } from '../../core/app-error';
 import { todayIso } from '../../core/regional';
 import { ageOn, formatAge } from './age';
 import { isCedulaFormat, isValidCedula } from './cedula';
@@ -20,7 +21,7 @@ import {
   type TipoDocumento,
 } from './models';
 import { REGISTERED_STATE } from './navigation-state';
-import { PatientError, PatientsService } from './patients-service';
+import { PatientsService, type PatientError } from './patients-service';
 import { PATIENTS_TEXTS } from './texts';
 
 const CELULAR_PATTERN = /^09\d{8}$/;
@@ -153,9 +154,9 @@ export class PatientFormPage implements OnInit {
         state: id ? undefined : { [REGISTERED_STATE]: true },
       });
     } catch (error) {
-      if (error instanceof PatientError && error.kind === 'duplicate') {
+      if (isAppError(error, 'duplicate')) {
         this.saveError.set('duplicate');
-        this.existing.set(error.existing);
+        this.existing.set((error as PatientError).detail);
       } else {
         this.saveError.set('failed');
       }

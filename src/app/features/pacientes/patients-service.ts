@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { AppError, toAppError } from '../../core/app-error';
 import type { Database } from '../../core/database.types';
 import { SUPABASE } from '../../core/supabase';
 import type { DatosPaciente, Paciente, PacienteExistente } from './models';
@@ -23,16 +24,12 @@ const COLUMNS =
 /** La lista muestra hasta 50 pacientes; con más, se busca. */
 export const SEARCH_LIMIT = 50;
 
-export class PatientError extends Error {
-  constructor(
-    readonly kind: 'duplicate' | 'not-found' | 'failed',
-    readonly existing: PacienteExistente | null = null,
-  ) {
-    super(kind);
-  }
-}
+/** Un documento repetido trae, en `detail`, al paciente que ya lo tiene. */
+export type PatientError = AppError<PacienteExistente>;
 
-function toPaciente(row: Pick<PacienteRow, keyof PacienteRowDatos | 'id' | 'numero_historia' | 'activo'>): Paciente {
+function toPaciente(
+  row: Pick<PacienteRow, keyof PacienteRowDatos | 'id' | 'numero_historia' | 'activo'>,
+): Paciente {
   return {
     id: row.id,
     numeroHistoria: row.numero_historia,
@@ -91,7 +88,7 @@ export class PatientsService {
       request = request.ilike('busqueda', `%${term}%`);
     }
     const { data, error } = await request;
-    if (error) throw new PatientError('failed');
+    if (error) throw toAppError(error);
     return data.map(toPaciente);
   }
 
@@ -101,14 +98,18 @@ export class PatientsService {
       .select(COLUMNS)
       .eq('id', id)
       .maybeSingle();
-    if (error) throw new PatientError('failed');
-    if (!data) throw new PatientError('not-found');
+    if (error) throw toAppError(error);
+    if (!data) throw new AppError('not-found');
     return toPaciente(data);
   }
 
   async create(datos: DatosPaciente): Promise<Paciente> {
     const row = toRow(datos);
-    const { data, error } = await this.supabase.from('paciente').insert(row).select(COLUMNS).single();
+    const { data, error } = await this.supabase
+      .from('paciente')
+      .insert(row)
+      .select(COLUMNS)
+      .single();
     if (error) throw await this.toError(error, row.numero_documento);
     return toPaciente(data);
   }
@@ -126,14 +127,18 @@ export class PatientsService {
   }
 
   /** Documento repetido (índice único): busca quién lo tiene para mostrarlo. */
-  private async toError(error: { code?: string }, numeroDocumento: string | null): Promise<PatientError> {
-    if (error.code !== '23505' || !numeroDocumento) return new PatientError('failed');
+  private async toError(
+    error: unknown,
+    numeroDocumento: string | null,
+  ): Promise<AppError<unknown>> {
+    const appError = toAppError(error);
+    if (appError.kind !== 'duplicate' || !numeroDocumento) return appError;
     const { data } = await this.supabase
       .from('paciente')
       .select('id, nombres, apellidos, numero_historia')
       .eq('numero_documento', numeroDocumento)
       .maybeSingle();
-    return new PatientError(
+    return new AppError<PacienteExistente>(
       'duplicate',
       data
         ? {

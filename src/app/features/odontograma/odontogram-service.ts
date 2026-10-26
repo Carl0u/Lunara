@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { toAppError } from '../../core/app-error';
 import { SUPABASE } from '../../core/supabase';
 import type { Marca, NuevaMarca, RegistroOdontograma } from './models';
 
@@ -42,7 +43,7 @@ export class OdontogramService {
       .select(COLUMNS)
       .eq('paciente_id', pacienteId)
       .order('registrado_en');
-    if (error) throw error;
+    if (error) throw toAppError(error);
     return (data as unknown as Row[]).map(toRegistro);
   }
 
@@ -57,8 +58,11 @@ export class OdontogramService {
       simbolo: m.simbolo,
       estado: m.estado ?? null,
     }));
-    const { data, error } = await this.supabase.from('odontograma_registro').insert(rows).select(COLUMNS);
-    if (error) throw error;
+    const { data, error } = await this.supabase
+      .from('odontograma_registro')
+      .insert(rows)
+      .select(COLUMNS);
+    if (error) throw toAppError(error);
     return (data as unknown as Row[]).map(toRegistro);
   }
 
@@ -70,8 +74,11 @@ export class OdontogramService {
       diente: m.diente,
       anula_a: m.id,
     }));
-    const { data, error } = await this.supabase.from('odontograma_registro').insert(rows).select(COLUMNS);
-    if (error) throw error;
+    const { data, error } = await this.supabase
+      .from('odontograma_registro')
+      .insert(rows)
+      .select(COLUMNS);
+    if (error) throw toAppError(error);
     return (data as unknown as Row[]).map(toRegistro);
   }
 }

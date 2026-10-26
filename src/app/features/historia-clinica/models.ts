@@ -67,6 +67,11 @@ export interface HistoriaClinica {
   readonly id: string;
   /** "AAAA-MM-DD" */
   readonly fechaApertura: string;
+  /**
+   * Última edición (`actualizado_en`), o null si nunca se editó. Se manda al guardar: si en la base
+   * ya es otra, alguien guardó en otro dispositivo y no se sobrescribe.
+   */
+  readonly version: string | null;
   readonly datos: DatosHistoria;
 }
 

@@ -120,6 +120,10 @@ export const HISTORIA_TEXTS = {
     saved: 'Guardado',
     invalid: 'Revisa los campos marcados.',
     failed: 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.',
+    offline: 'Sin conexión: no se guardó. Tus cambios siguen aquí; inténtalo de nuevo.',
+    conflict:
+      'Esta historia se guardó en otro dispositivo después de que la abriste. Recárgala para ver esos cambios; lo que escribiste aquí no se guardará.',
+    reload: 'Recargar la historia',
     leaveConfirm: 'Hay cambios sin guardar en la historia clínica. ¿Salir sin guardar?',
   },
 } as const;

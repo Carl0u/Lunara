@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { toAppError } from '../../core/app-error';
 import { SUPABASE } from '../../core/supabase';
 import type { Configuracion, DatosClinica, HorarioAtencion, Servicio } from './models';
 import { toHourMinute } from './schedule';
@@ -13,15 +14,9 @@ const CLINIC_COLUMNS =
   'id, nombre_comercial, direccion, ciudad, telefono, encabezado_linea_1, encabezado_linea_2, logo_ruta, pausa_inicio, pausa_fin';
 const SERVICE_COLUMNS = 'id, nombre, activo, orden';
 
-/** 'duplicate': ya existe un servicio con ese nombre (restricción única de la base). */
-export class SettingsError extends Error {
-  constructor(readonly kind: 'duplicate' | 'failed') {
-    super(kind);
-  }
-}
-
-function fail(error: { code?: string } | null): never {
-  throw new SettingsError(error?.code === '23505' ? 'duplicate' : 'failed');
+/** 'duplicate' en un servicio: ya existe otro con ese nombre (restricción única de la base). */
+function fail(error: unknown): never {
+  throw toAppError(error);
 }
 
 /** Texto vacío → null, para no guardar cadenas vacías. */
@@ -111,7 +106,7 @@ export class ClinicSettingsService {
     const upload = await this.supabase.storage
       .from(LOGO_BUCKET)
       .upload(path, file, { upsert: true, contentType: file.type });
-    if (upload.error) fail(null);
+    if (upload.error) fail(upload.error);
 
     const { error } = await this.supabase
       .from('clinica')
@@ -144,7 +139,9 @@ export class ClinicSettingsService {
   ): Promise<Servicio> {
     const { data, error } = await this.supabase
       .from('servicio')
-      .update(changes.nombre === undefined ? changes : { ...changes, nombre: changes.nombre.trim() })
+      .update(
+        changes.nombre === undefined ? changes : { ...changes, nombre: changes.nombre.trim() },
+      )
       .eq('id', id)
       .select(SERVICE_COLUMNS)
       .single();

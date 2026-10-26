@@ -17,6 +17,7 @@ import {
   ReactiveFormsModule,
   ValidationErrors,
 } from '@angular/forms';
+import { toAppError } from '../../core/app-error';
 import { AuthService } from '../../core/auth/auth-service';
 import { formatIsoDate, todayIso } from '../../core/regional';
 import { Odontogram } from '../odontograma/odontogram';
@@ -30,7 +31,7 @@ import {
 import { SignatureSheet } from '../../shared/signature-sheet/signature-sheet';
 import type { HasUnsavedChanges } from '../../shared/unsaved-changes';
 import { prefersReducedMotion } from '../../shared/media-query';
-import { HistoriaService } from './historia-service';
+import { HistoriaService, type FirmaSubida } from './historia-service';
 import { ANTECEDENTES, estadoFirma, EXAMEN, historiaVacia } from './mapping';
 import {
   ENFERMEDADES_PERIODONTALES,
@@ -113,7 +114,8 @@ export class HistoriaPage implements HasUnsavedChanges {
   private readonly ciudad = signal<string | null>(null);
 
   protected readonly saving = signal(false);
-  protected readonly saveError = signal<'invalid' | 'failed' | null>(null);
+  /** conflict: otro dispositivo guardó después de abrirla; no se sobrescribe, se recarga. */
+  protected readonly saveError = signal<'invalid' | 'offline' | 'conflict' | 'failed' | null>(null);
   protected readonly justSaved = signal(false);
   protected readonly dirty = signal(false);
 
@@ -157,6 +159,8 @@ export class HistoriaPage implements HasUnsavedChanges {
     ),
   );
 
+  /** Firma subida que falta registrar (el registro falló). Se olvida si el paciente firma otra vez. */
+  private subida: FirmaSubida | null = null;
   private readonly timers = new Map<WritableSignal<boolean>, ReturnType<typeof setTimeout>>();
 
   constructor() {
@@ -168,7 +172,8 @@ export class HistoriaPage implements HasUnsavedChanges {
       this.dirty.set(this.form.dirty);
       if (this.form.dirty) {
         this.justSaved.set(false);
-        this.saveError.set(null);
+        // El conflicto sigue hasta recargar: guardar de nuevo volvería a chocar
+        if (this.saveError() !== 'conflict') this.saveError.set(null);
       }
     });
     inject(DestroyRef).onDestroy(() => this.timers.forEach((timer) => clearTimeout(timer)));
@@ -212,15 +217,16 @@ export class HistoriaPage implements HasUnsavedChanges {
     try {
       const guardada = await this.service.save(
         pacienteId,
-        this.historia()?.id ?? null,
+        this.historia(),
         this.form.getRawValue(),
       );
       this.historia.set(guardada);
       this.reset(guardada.datos);
       this.flash(this.justSaved);
       return true;
-    } catch {
-      this.saveError.set('failed');
+    } catch (error) {
+      const kind = toAppError(error).kind;
+      this.saveError.set(kind === 'conflict' || kind === 'offline' ? kind : 'failed');
       return false;
     } finally {
       this.saving.set(false);
@@ -233,6 +239,7 @@ export class HistoriaPage implements HasUnsavedChanges {
       if (!(await this.save())) return;
     }
     this.signatureError.set(null);
+    this.subida = null;
     this.signing.set(true);
   }
 
@@ -243,7 +250,10 @@ export class HistoriaPage implements HasUnsavedChanges {
     this.savingSignature.set(true);
     this.signatureError.set(null);
     try {
-      this.firma.set(await this.service.signDeclaration(clinicaId, pacienteId, imagen));
+      // Si la imagen ya se subió y falló el registro, se registra esa misma: no quedan imágenes sueltas
+      this.subida ??= await this.service.uploadSignature(clinicaId, pacienteId, imagen);
+      this.firma.set(await this.service.registerDeclaration(pacienteId, this.subida));
+      this.subida = null;
       this.signing.set(false);
       this.flash(this.justSigned);
     } catch {
@@ -251,6 +261,11 @@ export class HistoriaPage implements HasUnsavedChanges {
     } finally {
       this.savingSignature.set(false);
     }
+  }
+
+  /** El paciente cambió el trazo: la imagen subida ya no es la que firmó. */
+  protected onSignatureChanged(): void {
+    this.subida = null;
   }
 
   protected scrollTo(seccion: Seccion): void {

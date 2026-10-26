@@ -389,6 +389,10 @@
             <p class="mr-auto text-sm font-medium" aria-live="polite" data-testid="estado-guardado">
               @if (saveError() === 'invalid') {
                 <span class="text-red-700">{{ texts.save.invalid }}</span>
+              } @else if (saveError() === 'conflict') {
+                <span class="text-red-700">{{ texts.save.conflict }}</span>
+              } @else if (saveError() === 'offline') {
+                <span class="text-red-700">{{ texts.save.offline }}</span>
               } @else if (saveError() === 'failed') {
                 <span class="text-red-700">{{ texts.save.failed }}</span>
               } @else if (dirty()) {
@@ -397,9 +401,15 @@
                 <span class="animate-aparecer text-emerald-800">{{ texts.save.saved }}</span>
               }
             </p>
-            <button type="submit" class="btn-primary" [disabled]="saving() || !dirty()">
-              {{ saving() ? texts.save.saving : texts.save.action }}
-            </button>
+            @if (saveError() === 'conflict') {
+              <button type="button" class="btn-primary" (click)="load()">
+                {{ texts.save.reload }}
+              </button>
+            } @else {
+              <button type="submit" class="btn-primary" [disabled]="saving() || !dirty()">
+                {{ saving() ? texts.save.saving : texts.save.action }}
+              </button>
+            }
           </div>
         </div>
       }
@@ -412,6 +422,7 @@
         [busy]="savingSignature()"
         [error]="signatureError()"
         (signed)="onSigned($event)"
+        (changed)="onSignatureChanged()"
         (cancelled)="signing.set(false)"
       />
     }

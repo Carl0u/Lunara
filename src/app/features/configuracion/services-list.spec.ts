@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ClinicSettingsService, SettingsError } from './clinic-settings-service';
+import { AppError } from '../../core/app-error';
+import { ClinicSettingsService } from './clinic-settings-service';
 import type { Servicio } from './models';
 import { ServicesList } from './services-list';
 import { SETTINGS_TEXTS } from './texts';
@@ -20,8 +21,8 @@ async function render() {
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
   const button = (name: string) =>
-    Array.from(element.querySelectorAll('button')).find((b) =>
-      b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
+    Array.from(element.querySelectorAll('button')).find(
+      (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
     ) as HTMLButtonElement;
   const typeNew = (value: string) => {
     const input = element.querySelector<HTMLInputElement>('#servicio-nuevo');
@@ -35,7 +36,12 @@ async function render() {
 describe('ServicesList', () => {
   it('agrega un servicio al final de la lista', async () => {
     const { settings, fixture, element, button, typeNew } = await render();
-    settings.addService.mockResolvedValue({ id: 's3', nombre: 'Prótesis dental', activo: true, orden: 3 });
+    settings.addService.mockResolvedValue({
+      id: 's3',
+      nombre: 'Prótesis dental',
+      activo: true,
+      orden: 3,
+    });
 
     typeNew('  Prótesis dental ');
     button(SETTINGS_TEXTS.services.add).click();
@@ -47,7 +53,7 @@ describe('ServicesList', () => {
 
   it('avisa si el servicio ya existe y no lo agrega', async () => {
     const { settings, fixture, element, button, typeNew } = await render();
-    settings.addService.mockRejectedValue(new SettingsError('duplicate'));
+    settings.addService.mockRejectedValue(new AppError('duplicate'));
 
     typeNew('Endodoncia');
     button(SETTINGS_TEXTS.services.add).click();

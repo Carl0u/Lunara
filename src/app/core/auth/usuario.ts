@@ -12,6 +12,12 @@ export interface Usuario {
   readonly esPropietaria: boolean;
 }
 
+/** Usuaria que entró con una contraseña temporal y todavía no la cambió. */
+export interface PendingPasswordChange {
+  readonly nombreUsuario: string;
+  readonly nombre: string;
+}
+
 /** Quién está usando la app y en qué clínica. */
 export interface SessionContext {
   readonly usuario: Usuario;

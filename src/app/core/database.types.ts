@@ -251,14 +251,14 @@ isOneToOne: false
                   ]
                 },"usuario": {
                   Row: {
-                    "activo": boolean,"clinica_id": string,"creado_en": string,"es_propietaria": boolean,"id": string,"nombre": string,"nombre_usuario": string
+                    "activo": boolean,"clinica_id": string,"creado_en": string,"debe_cambiar_contrasena": boolean,"es_propietaria": boolean,"id": string,"nombre": string,"nombre_usuario": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activo"?: boolean,"clinica_id": string,"creado_en"?: string,"es_propietaria"?: boolean,"id": string,"nombre": string,"nombre_usuario": string
+                    "activo"?: boolean,"clinica_id": string,"creado_en"?: string,"debe_cambiar_contrasena"?: boolean,"es_propietaria"?: boolean,"id": string,"nombre": string,"nombre_usuario": string
                   }
                   Update: {
-                    "activo"?: boolean,"clinica_id"?: string,"creado_en"?: string,"es_propietaria"?: boolean,"id"?: string,"nombre"?: string,"nombre_usuario"?: string
+                    "activo"?: boolean,"clinica_id"?: string,"creado_en"?: string,"debe_cambiar_contrasena"?: boolean,"es_propietaria"?: boolean,"id"?: string,"nombre"?: string,"nombre_usuario"?: string
                   }
                   Relationships: [
                     {
@@ -280,10 +280,25 @@ isOneToOne: false
                            },
 "registrar_apertura":
 { Args: { "p_paciente": string }; Returns: undefined
+                           },
+"usuaria_cambiar_estado":
+{ Args: { "p_activo": boolean,"p_actor": string,"p_usuaria": string }; Returns: undefined
+                           },
+"usuaria_contrasena_cambiada":
+{ Args: { "p_actor": string }; Returns: undefined
+                           },
+"usuaria_crear":
+{ Args: { "p_actor": string,"p_id": string,"p_nombre": string,"p_nombre_usuario": string }; Returns: undefined
+                           },
+"usuaria_renombrar":
+{ Args: { "p_actor": string,"p_nombre": string }; Returns: undefined
+                           },
+"usuaria_restablecer":
+{ Args: { "p_actor": string,"p_usuaria": string }; Returns: undefined
                            }
           }
           Enums: {
-            "auditoria_accion": "crear"|"editar"|"firmar"|"marcar"|"anular"|"abrir","canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","enfermedad_periodontal": "leve"|"moderada"|"severa","firma_tipo": "declaracion","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
+            "auditoria_accion": "crear"|"editar"|"firmar"|"marcar"|"anular"|"abrir"|"desactivar"|"reactivar"|"restablecer"|"cambiar_contrasena","canal_llegada": "whatsapp"|"llamada"|"instagram"|"agenda_online"|"referido","diente_cara": "vestibular"|"lingual"|"mesial"|"distal"|"oclusal","enfermedad_periodontal": "leve"|"moderada"|"severa","firma_tipo": "declaracion","odontograma_estado": "por_hacer"|"realizado","odontograma_simbolo": "caries"|"obturado"|"sellante_necesario"|"sellante_realizado"|"extraccion_indicada"|"perdida_caries"|"perdida_otra_causa"|"endodoncia"|"corona"|"protesis_fija"|"protesis_removible"|"protesis_total","tipo_documento": "cedula"|"pasaporte"|"sin_documento"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -403,7 +418,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "auditoria_accion": ["crear", "editar", "firmar", "marcar", "anular", "abrir"],"canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"enfermedad_periodontal": ["leve", "moderada", "severa"],"firma_tipo": ["declaracion"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
+            "auditoria_accion": ["crear", "editar", "firmar", "marcar", "anular", "abrir", "desactivar", "reactivar", "restablecer", "cambiar_contrasena"],"canal_llegada": ["whatsapp", "llamada", "instagram", "agenda_online", "referido"],"diente_cara": ["vestibular", "lingual", "mesial", "distal", "oclusal"],"enfermedad_periodontal": ["leve", "moderada", "severa"],"firma_tipo": ["declaracion"],"odontograma_estado": ["por_hacer", "realizado"],"odontograma_simbolo": ["caries", "obturado", "sellante_necesario", "sellante_realizado", "extraccion_indicada", "perdida_caries", "perdida_otra_causa", "endodoncia", "corona", "protesis_fija", "protesis_removible", "protesis_total"],"tipo_documento": ["cedula", "pasaporte", "sin_documento"]
           }
         }
 } as const

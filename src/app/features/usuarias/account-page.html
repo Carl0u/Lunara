@@ -1,0 +1,108 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-6">
+  <header>
+    <h1 class="text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
+      {{ texts.heading }}
+    </h1>
+    @if (usuario(); as u) {
+      <p class="mt-1 text-stone-600">{{ texts.username(u.nombreUsuario) }}</p>
+    }
+  </header>
+
+  <form
+    class="card flex flex-col gap-4"
+    novalidate
+    aria-labelledby="cuenta-nombre-titulo"
+    (submit)="$event.preventDefault(); saveName()"
+  >
+    <h2 id="cuenta-nombre-titulo" class="text-lg font-semibold text-stone-900">
+      {{ texts.name.title }}
+    </h2>
+    <div>
+      <label for="cuenta-nombre" class="field-label">{{ texts.name.label }}</label>
+      <input
+        id="cuenta-nombre"
+        class="field-input"
+        autocomplete="name"
+        maxlength="80"
+        aria-describedby="cuenta-nombre-ayuda"
+        [attr.aria-invalid]="nameError() ? true : null"
+        [class.border-red-600]="nameError()"
+        [value]="nombre()"
+        (input)="nombre.set(valueOf($event)); nameSaved.set(false)"
+      />
+      <p
+        id="cuenta-nombre-ayuda"
+        class="mt-1 text-sm"
+        [class.text-red-700]="nameError()"
+        [class.font-medium]="nameError()"
+        [class.text-stone-600]="!nameError()"
+      >
+        {{ nameError() ?? texts.name.hint }}
+      </p>
+    </div>
+    @if (nameServerError(); as message) {
+      <p role="alert" class="text-sm font-medium text-red-700">{{ message }}</p>
+    }
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      <p role="status" class="text-sm font-medium text-emerald-800 empty:hidden">
+        @if (nameSaved()) {
+          {{ texts.name.saved }}
+        }
+      </p>
+      <button type="submit" class="btn-primary" [disabled]="savingName()">
+        {{ savingName() ? texts.name.saving : texts.name.save }}
+      </button>
+    </div>
+  </form>
+
+  <form
+    class="card flex flex-col gap-4"
+    novalidate
+    aria-labelledby="cuenta-clave-titulo"
+    (submit)="$event.preventDefault(); changePassword()"
+  >
+    <h2 id="cuenta-clave-titulo" class="text-lg font-semibold text-stone-900">
+      {{ texts.password.title }}
+    </h2>
+    <div>
+      <label for="cuenta-actual" class="field-label">{{ texts.password.current }}</label>
+      <input
+        id="cuenta-actual"
+        type="password"
+        class="field-input"
+        autocomplete="current-password"
+        [attr.aria-invalid]="currentMissing() ? true : null"
+        [attr.aria-describedby]="currentMissing() ? 'cuenta-actual-error' : null"
+        [class.border-red-600]="currentMissing()"
+        [value]="actual()"
+        (input)="actual.set(valueOf($event)); passwordChanged.set(false)"
+      />
+      @if (currentMissing()) {
+        <p id="cuenta-actual-error" class="mt-1 text-sm font-medium text-red-700">
+          {{ texts.password.currentRequired }}
+        </p>
+      }
+    </div>
+
+    <app-password-fields
+      idPrefix="cuenta"
+      [(password)]="nueva"
+      [(confirmation)]="repetida"
+      [showErrors]="passwordSubmitted()"
+    />
+
+    @if (passwordError(); as message) {
+      <p role="alert" class="text-sm font-medium text-red-700">{{ message }}</p>
+    }
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      <p role="status" class="text-sm font-medium text-emerald-800 empty:hidden">
+        @if (passwordChanged()) {
+          {{ texts.password.changed }}
+        }
+      </p>
+      <button type="submit" class="btn-primary" [disabled]="changingPassword()">
+        {{ changingPassword() ? texts.password.submitting : texts.password.submit }}
+      </button>
+    </div>
+  </form>
+</div>

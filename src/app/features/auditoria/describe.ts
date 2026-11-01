@@ -43,6 +43,7 @@ function campos(entrada: EntradaAuditoria, etiqueta: (columna: string) => string
 
 /** Lo que pasó, en palabras de la clínica: "Cambió la historia clínica: Alergias, Diabetes". */
 export function describirEntrada(entrada: EntradaAuditoria): string {
+  if (entrada.tabla === 'usuario') return describirUsuaria(entrada);
   const esHistoria = entrada.tabla === 'historia_clinica';
   switch (entrada.accion) {
     case 'crear':
@@ -59,6 +60,32 @@ export function describirEntrada(entrada: EntradaAuditoria): string {
       return t.acciones.anular(Number(entrada.detalle?.['diente']));
     case 'abrir':
       return t.acciones.abrir;
+    default:
+      return describirUsuaria(entrada);
+  }
+}
+
+/** Cambios de usuarias: en detalle va el nombre de la afectada en ese momento. */
+function describirUsuaria(entrada: EntradaAuditoria): string {
+  const d = entrada.detalle ?? {};
+  const nombre = String(d['nombre'] ?? '');
+  switch (entrada.accion) {
+    case 'crear':
+      return t.usuarias.crear(nombre);
+    case 'editar':
+      return t.usuarias.renombrar(
+        String((d['nombre'] as { antes?: unknown } | undefined)?.antes ?? ''),
+      );
+    case 'restablecer':
+      return t.usuarias.restablecer(nombre);
+    case 'desactivar':
+      return t.usuarias.desactivar(nombre);
+    case 'reactivar':
+      return t.usuarias.reactivar(nombre);
+    case 'cambiar_contrasena':
+      return t.usuarias.cambiarContrasena;
+    default:
+      return t.usuarias.otro;
   }
 }
 

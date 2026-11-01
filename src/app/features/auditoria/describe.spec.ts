@@ -77,4 +77,19 @@ describe('describirEntrada', () => {
     );
     expect(describirEntrada(entrada({ accion: 'abrir' }))).toBe('Abrió la ficha');
   });
+
+  it('describe los cambios de usuarias con el nombre de la afectada', () => {
+    const usuaria = (accion: EntradaAuditoria['accion'], detalle: Record<string, unknown>) =>
+      describirEntrada(entrada({ tabla: 'usuario', accion, detalle }));
+    expect(usuaria('crear', { nombre: 'Od. Ana' })).toBe('Creó la usuaria Od. Ana');
+    expect(usuaria('restablecer', { nombre: 'Od. Ana' })).toBe(
+      'Restableció la contraseña de Od. Ana',
+    );
+    expect(usuaria('desactivar', { nombre: 'Od. Ana' })).toBe('Desactivó a Od. Ana');
+    expect(usuaria('reactivar', { nombre: 'Od. Ana' })).toBe('Reactivó a Od. Ana');
+    expect(usuaria('cambiar_contrasena', { nombre: 'Od. Ana' })).toBe('Cambió su contraseña');
+    expect(usuaria('editar', { nombre: { antes: 'Ana', despues: 'Od. Ana' } })).toBe(
+      'Cambió su nombre (antes «Ana»)',
+    );
+  });
 });

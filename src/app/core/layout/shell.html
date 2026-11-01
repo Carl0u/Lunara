@@ -69,7 +69,14 @@
           class="flex shrink-0 items-center gap-3 border-b border-stone-200 bg-white px-4 py-1 md:px-8"
         >
           <p class="min-w-0 flex-1 truncate text-sm text-stone-600">
-            <span class="font-semibold text-stone-900">{{ current.usuario.nombre }}</span>
+            <a
+              routerLink="/mi-cuenta"
+              class="-mx-1 inline-flex min-h-11 items-center rounded-lg px-1 font-semibold text-stone-900 underline-offset-4 active:bg-stone-100"
+              routerLinkActive="underline"
+              ariaCurrentWhenActive="page"
+              [attr.aria-label]="texts.myAccount(current.usuario.nombre)"
+              >{{ current.usuario.nombre }}</a
+            >
             · {{ current.clinica.nombreComercial }}
           </p>
           <button

@@ -61,12 +61,17 @@ select is_empty(
   $$update public.clinica set nombre_comercial = 'Cambiada' where id = 'bbbbbbbb-0000-4000-8000-000000000001' returning id$$,
   'no modifica otra clínica'
 );
-select is_empty(
-  $$update public.usuario set nombre = 'Cambiada' where id = 'b1000000-0000-4000-8000-000000000001' returning id$$,
+-- Las usuarias solo se cambian con la Edge Function `usuarias` (usuarias.test.sql)
+select throws_ok(
+  $$update public.usuario set nombre = 'Cambiada' where id = 'b1000000-0000-4000-8000-000000000001'$$,
+  '42501',
+  null,
   'no modifica usuarias de otra clínica'
 );
-select is_empty(
-  $$update public.usuario set activo = false where id = 'a1000000-0000-4000-8000-000000000001' returning id$$,
+select throws_ok(
+  $$update public.usuario set activo = false where id = 'a1000000-0000-4000-8000-000000000001'$$,
+  '42501',
+  null,
   'la propietaria no puede desactivarse a sí misma desde la app'
 );
 
@@ -83,7 +88,11 @@ select results_eq(
 set local request.jwt.claims = '{"sub":"a3000000-0000-4000-8000-000000000001","role":"authenticated"}';
 
 select is_empty('select id from public.clinica', 'una usuaria desactivada no ve la clínica');
-select is_empty('select id from public.usuario', 'una usuaria desactivada no ve usuarias');
+select results_eq(
+  'select id from public.usuario',
+  $$values ('a3000000-0000-4000-8000-000000000001'::uuid)$$,
+  'una usuaria desactivada no ve a las demás, solo su propia fila'
+);
 select is_empty('select id from public.servicio', 'una usuaria desactivada no ve servicios');
 
 -- Sin sesión ------------------------------------------------------------------------------------

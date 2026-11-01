@@ -22,6 +22,15 @@
           [pausaFin]="current.clinica.pausaFin"
         />
         <app-services-list [servicios]="current.servicios" />
+        <section class="card flex flex-wrap items-center gap-4" aria-labelledby="usuarias-titulo">
+          <div class="min-w-0 flex-1">
+            <h2 id="usuarias-titulo" class="text-lg font-semibold text-stone-900">
+              {{ usuarias.title }}
+            </h2>
+            <p class="mt-1 text-sm text-stone-600">{{ usuarias.description }}</p>
+          </div>
+          <a routerLink="/configuracion/usuarias" class="btn-secondary">{{ usuarias.action }}</a>
+        </section>
         <section class="card flex flex-wrap items-center gap-4" aria-labelledby="actividad-titulo">
           <div class="min-w-0 flex-1">
             <h2 id="actividad-titulo" class="text-lg font-semibold text-stone-900">

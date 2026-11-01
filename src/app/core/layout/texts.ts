@@ -2,6 +2,8 @@ export const LAYOUT_TEXTS = {
   appName: 'Lunara',
   mainNavLabel: 'Navegación principal',
   signOut: 'Cerrar sesión',
+  /** Nombre de la usuaria en el encabezado: lleva a Mi cuenta */
+  myAccount: (nombre: string) => `${nombre}, Mi cuenta`,
   nav: {
     home: 'Inicio',
     agenda: 'Agenda',

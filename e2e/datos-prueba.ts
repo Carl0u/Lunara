@@ -1,4 +1,5 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { environment } from '../src/environments/environment';
 
 /** El Panel del día saluda según la hora: «Buenos días, …». */
 export const SALUDO = /^(Buenos días|Buenas tardes|Buenas noches), /;
@@ -53,4 +54,57 @@ export async function ingresar(page: Page, quien: keyof typeof USUARIAS): Promis
   await page.getByLabel('Contraseña').fill(usuaria.clave);
   await page.getByRole('button', { name: 'Ingresar' }).click();
   await expect(page.getByRole('banner')).toContainText(usuaria.nombre);
+}
+
+/** Usuaria ficticia recién creada, con su contraseña temporal. */
+export interface UsuariaNueva {
+  readonly usuario: string;
+  readonly nombre: string;
+  readonly clave: string;
+}
+
+/** Nombre de usuario único por corrida y dispositivo (3 a 30 caracteres permitidos). */
+export function usuarioUnico(etiqueta: string): string {
+  return `e2e.${etiqueta}.${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+}
+
+/**
+ * Crea una usuaria con la Edge Function `usuarias`, con la sesión de la principal del seed, sin
+ * pasar por la pantalla. Solo Supabase local.
+ */
+export async function crearUsuariaPorApi(
+  request: APIRequestContext,
+  etiqueta: string,
+): Promise<UsuariaNueva> {
+  const headers = { apikey: environment.supabaseAnonKey };
+  const sesion = await request.post(
+    `${environment.supabaseUrl}/auth/v1/token?grant_type=password`,
+    {
+      headers,
+      data: {
+        email: `${USUARIAS.principal.usuario}@usuarios.lunara.invalid`,
+        password: USUARIAS.principal.clave,
+      },
+    },
+  );
+  expect(sesion.ok()).toBe(true);
+  const { access_token } = (await sesion.json()) as { access_token: string };
+
+  const usuario = usuarioUnico(etiqueta);
+  const nombre = `Od. Prueba ${etiqueta} ${Date.now() % 100000}`;
+  const creada = await request.post(`${environment.supabaseUrl}/functions/v1/usuarias`, {
+    headers: { ...headers, Authorization: `Bearer ${access_token}` },
+    data: { action: 'create', username: usuario, name: nombre },
+  });
+  expect(creada.ok()).toBe(true);
+  const { temporaryPassword } = (await creada.json()) as { temporaryPassword: string };
+  return { usuario, nombre, clave: temporaryPassword };
+}
+
+/** Ingresa con usuario y contraseña escritos, sin esperar a dónde lleva. */
+export async function ingresarCon(page: Page, usuario: string, clave: string): Promise<void> {
+  await page.goto('/ingresar');
+  await page.getByLabel('Usuario').fill(usuario);
+  await page.getByLabel('Contraseña').fill(clave);
+  await page.getByRole('button', { name: 'Ingresar' }).click();
 }

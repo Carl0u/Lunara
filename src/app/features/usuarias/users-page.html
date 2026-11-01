@@ -1,0 +1,302 @@
+<div class="mx-auto flex max-w-3xl flex-col gap-5">
+  <a
+    routerLink="/configuracion"
+    class="inline-flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-brand-700"
+  >
+    <span aria-hidden="true">←</span> {{ texts.back }}
+  </a>
+
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0 flex-1 basis-64">
+      <h1 class="text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
+        {{ texts.heading }}
+      </h1>
+      <p class="mt-1 text-stone-600">{{ texts.intro }}</p>
+    </div>
+    @if (!formOpen()) {
+      <button type="button" class="btn-primary" (click)="openForm()">
+        {{ texts.actions.add }}
+      </button>
+    }
+  </header>
+
+  @if (temporal(); as t) {
+    <section
+      class="animate-bajar card ring-2 ring-brand-300"
+      aria-labelledby="temporal-titulo"
+      data-testid="contrasena-temporal"
+    >
+      <h2
+        #temporalTitle
+        id="temporal-titulo"
+        tabindex="-1"
+        class="text-lg font-semibold text-stone-900 outline-none"
+      >
+        {{ texts.temporary.title(t.nombre) }}
+      </h2>
+      <p class="mt-1 text-sm text-stone-600">{{ texts.temporary.detail }}</p>
+      <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div>
+          <dt class="text-sm text-stone-600">{{ texts.temporary.username }}</dt>
+          <dd class="mt-0.5 text-lg font-semibold text-stone-900" data-testid="usuario-temporal">
+            {{ t.nombreUsuario }}
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm text-stone-600">{{ texts.temporary.password }}</dt>
+          <dd
+            class="mt-0.5 font-mono text-2xl font-semibold tracking-wide text-stone-900 select-all"
+            data-testid="clave-temporal"
+          >
+            {{ t.clave }}
+          </dd>
+        </div>
+      </dl>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button type="button" class="btn-secondary" (click)="copy(t.clave)">
+          <span aria-live="polite">{{
+            copied() ? texts.temporary.copied : texts.temporary.copy
+          }}</span>
+        </button>
+        <button type="button" class="btn-primary" (click)="closeTemporal()">
+          {{ texts.temporary.done }}
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (formOpen()) {
+    <form
+      class="animate-bajar card flex flex-col gap-4"
+      novalidate
+      aria-labelledby="nueva-titulo"
+      (submit)="$event.preventDefault(); create()"
+    >
+      <h2 id="nueva-titulo" class="text-lg font-semibold text-stone-900">
+        {{ texts.form.title }}
+      </h2>
+
+      <div>
+        <label for="nueva-nombre" class="field-label">{{ texts.form.name }}</label>
+        <input
+          #nameInput
+          id="nueva-nombre"
+          class="field-input"
+          autocomplete="off"
+          maxlength="80"
+          aria-describedby="nueva-nombre-ayuda"
+          [attr.aria-invalid]="nameError() ? true : null"
+          [class.border-red-600]="nameError()"
+          [value]="nombre()"
+          (input)="nombre.set(valueOf($event))"
+        />
+        <p
+          id="nueva-nombre-ayuda"
+          class="mt-1 text-sm"
+          [class.text-red-700]="nameError()"
+          [class.font-medium]="nameError()"
+          [class.text-stone-600]="!nameError()"
+        >
+          {{ nameError() ?? texts.form.nameHint }}
+        </p>
+      </div>
+
+      <div>
+        <label for="nueva-usuario" class="field-label">{{ texts.form.username }}</label>
+        <input
+          id="nueva-usuario"
+          class="field-input"
+          autocomplete="off"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
+          maxlength="30"
+          aria-describedby="nueva-usuario-ayuda"
+          [attr.aria-invalid]="usernameError() ? true : null"
+          [class.border-red-600]="usernameError()"
+          [value]="nombreUsuario()"
+          (input)="nombreUsuario.set(valueOf($event))"
+        />
+        <p
+          id="nueva-usuario-ayuda"
+          class="mt-1 text-sm"
+          [class.text-red-700]="usernameError()"
+          [class.font-medium]="usernameError()"
+          [class.text-stone-600]="!usernameError()"
+        >
+          {{ usernameError() ?? texts.form.usernameHint }}
+        </p>
+      </div>
+
+      @if (formError(); as message) {
+        <p role="alert" class="text-sm font-medium text-red-700">{{ message }}</p>
+      }
+
+      <div class="flex flex-wrap justify-end gap-3">
+        <button type="button" class="btn-secondary" [disabled]="creating()" (click)="closeForm()">
+          {{ texts.actions.cancel }}
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="creating()">
+          {{ creating() ? texts.form.submitting : texts.form.submit }}
+        </button>
+      </div>
+    </form>
+  }
+
+  <p role="status" class="text-sm font-medium text-emerald-800 empty:hidden">
+    @if (done(); as mensaje) {
+      {{ mensaje }}
+    }
+  </p>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p role="status" class="text-stone-600">{{ texts.loading }}</p>
+    }
+    @case ('error') {
+      <div role="alert" class="card flex flex-wrap items-center gap-3">
+        <p class="flex-1 text-red-700">{{ texts.loadError }}</p>
+        <button type="button" class="btn-secondary" (click)="load()">{{ texts.retry }}</button>
+      </div>
+    }
+    @case ('ready') {
+      <ul class="card divide-y divide-stone-100 p-0 md:p-0" [attr.aria-label]="texts.listLabel">
+        @for (u of usuarias(); track u.id) {
+          @let esYo = u.id === miId();
+          @let pedido = confirming()?.id === u.id ? confirming() : null;
+          <li class="flex flex-col gap-3 px-4 py-4 md:px-6" [attr.data-usuario]="u.nombreUsuario">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0 flex-1 basis-56">
+                <p class="flex flex-wrap items-center gap-2">
+                  <span
+                    class="font-semibold"
+                    [class.text-stone-900]="u.activo"
+                    [class.text-stone-500]="!u.activo"
+                    >{{ u.nombre }}</span
+                  >
+                  @if (esYo) {
+                    <span
+                      class="rounded-full bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-800"
+                    >
+                      {{ texts.badges.you }}
+                    </span>
+                  }
+                  @if (u.esPropietaria) {
+                    <span
+                      class="rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-700"
+                    >
+                      {{ texts.badges.owner }}
+                    </span>
+                  }
+                  @if (!u.activo) {
+                    <span
+                      class="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-semibold text-stone-700"
+                    >
+                      {{ texts.badges.inactive }}
+                    </span>
+                  } @else if (u.debeCambiarContrasena) {
+                    <span
+                      class="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-900 ring-1 ring-amber-300"
+                    >
+                      {{ texts.badges.mustChange }}
+                    </span>
+                  }
+                </p>
+                <p class="mt-0.5 text-sm text-stone-600">{{ texts.username(u.nombreUsuario) }}</p>
+              </div>
+
+              @if (!pedido) {
+                <div class="flex flex-wrap gap-2">
+                  @if (esYo) {
+                    <a routerLink="/mi-cuenta" class="btn-secondary">{{
+                      texts.actions.ownAccount
+                    }}</a>
+                  } @else if (u.activo) {
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      [disabled]="workingId() !== null"
+                      (click)="ask(u, 'reset')"
+                    >
+                      {{ texts.actions.reset }}
+                    </button>
+                    @if (!u.esPropietaria) {
+                      <button
+                        type="button"
+                        class="btn-secondary"
+                        [disabled]="workingId() !== null"
+                        (click)="ask(u, 'deactivate')"
+                      >
+                        {{ texts.actions.deactivate }}
+                      </button>
+                    }
+                  } @else {
+                    <button
+                      type="button"
+                      class="btn-secondary"
+                      [disabled]="workingId() !== null"
+                      (click)="setActive(u, true)"
+                    >
+                      {{ workingId() === u.id ? texts.actions.working : texts.actions.reactivate }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (pedido) {
+              <div
+                class="animate-aparecer rounded-xl bg-stone-50 p-4 ring-1 ring-stone-200"
+                role="group"
+                [attr.aria-labelledby]="'confirmar-' + u.id"
+              >
+                <p [id]="'confirmar-' + u.id" class="font-semibold text-stone-900">
+                  {{
+                    pedido.accion === 'reset'
+                      ? texts.confirm.reset(u.nombre)
+                      : texts.confirm.deactivate(u.nombre)
+                  }}
+                </p>
+                <p class="mt-1 text-sm text-stone-600">
+                  {{
+                    pedido.accion === 'reset'
+                      ? texts.confirm.resetDetail
+                      : texts.confirm.deactivateDetail
+                  }}
+                </p>
+                <div class="mt-3 flex flex-wrap justify-end gap-3">
+                  <button
+                    type="button"
+                    class="btn-secondary"
+                    [disabled]="workingId() === u.id"
+                    (click)="confirming.set(null)"
+                  >
+                    {{ texts.actions.cancel }}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-primary"
+                    [disabled]="workingId() === u.id"
+                    (click)="confirm(u)"
+                  >
+                    {{
+                      workingId() === u.id
+                        ? texts.actions.working
+                        : pedido.accion === 'reset'
+                          ? texts.actions.reset
+                          : texts.actions.deactivate
+                    }}
+                  </button>
+                </div>
+              </div>
+            }
+
+            @if (rowError()?.id === u.id) {
+              <p role="alert" class="text-sm font-medium text-red-700">{{ rowError()?.message }}</p>
+            }
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

@@ -1,7 +1,7 @@
 export const AUDITORIA_TEXTS = {
   heading: 'Registro de actividad',
   intro:
-    'Quién registró, cambió, firmó o abrió cada ficha, y cuándo. Nadie puede editarlo ni borrarlo.',
+    'Quién registró, cambió, firmó o abrió cada ficha, y quién creó o cambió cada usuaria, con su fecha y hora. Nadie puede editarlo ni borrarlo.',
   back: 'Configuración',
   searchLabel: 'Buscar paciente',
   searchPlaceholder: 'Nombre, apellido, cédula o celular',
@@ -34,6 +34,17 @@ export const AUDITORIA_TEXTS = {
     marcar: (marca: string) => `Marcó en el odontograma: ${marca}`,
     anular: (diente: number) => `Anuló una marca del odontograma en el ${diente}`,
     abrir: 'Abrió la ficha',
+  },
+
+  /** Cambios de usuarias (Configuración → Usuarias y Mi cuenta) */
+  usuarias: {
+    crear: (nombre: string) => `Creó la usuaria ${nombre}`,
+    renombrar: (antes: string) => `Cambió su nombre (antes «${antes}»)`,
+    restablecer: (nombre: string) => `Restableció la contraseña de ${nombre}`,
+    desactivar: (nombre: string) => `Desactivó a ${nombre}`,
+    reactivar: (nombre: string) => `Reactivó a ${nombre}`,
+    cambiarContrasena: 'Cambió su contraseña',
+    otro: 'Cambió una usuaria',
   },
 
   /** Nombre visible de cada columna de `paciente` que se puede cambiar */

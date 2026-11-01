@@ -9,10 +9,16 @@ const PROFILE_ROW = {
   nombre_usuario: 'principal',
   nombre: 'Od. Principal (demo)',
   es_propietaria: true,
+  activo: true,
+  debe_cambiar_contrasena: false,
   clinica: { id: 'c-1', nombre_comercial: 'Clínica Prueba' },
 };
 
-function fakeSupabase(options: { profile?: typeof PROFILE_ROW | null; signInError?: Error } = {}) {
+type ProfileRow = Omit<typeof PROFILE_ROW, 'clinica'> & {
+  clinica: typeof PROFILE_ROW.clinica | null;
+};
+
+function fakeSupabase(options: { profile?: ProfileRow | null; signInError?: Error } = {}) {
   const query = {
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
@@ -85,13 +91,54 @@ describe('AuthService', () => {
     expect(client.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
-  it('una usuaria desactivada (RLS no le devuelve su fila) queda fuera y se cierra la sesión', async () => {
+  it('sin su fila (usuaria que no existe en la app) queda fuera y se cierra la sesión', async () => {
     const client = fakeSupabase({ profile: null });
     const auth = setup(client);
 
     expect(await auth.signIn('principal', 'clave-segura')).toBe('inactive');
     expect(client.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(auth.isSignedIn()).toBe(false);
+  });
+
+  it('una usuaria desactivada ve su fila con activo = false: queda fuera', async () => {
+    const client = fakeSupabase({ profile: { ...PROFILE_ROW, activo: false } });
+    const auth = setup(client);
+
+    expect(await auth.signIn('principal', 'clave-segura')).toBe('inactive');
+    expect(client.auth.signOut).toHaveBeenCalled();
+  });
+
+  it('con una contraseña temporal solo queda pendiente de cambiarla, sin clínica', async () => {
+    // La base no le devuelve la clínica (app.clinica_actual() es null) hasta que la cambie
+    const client = fakeSupabase({
+      profile: { ...PROFILE_ROW, debe_cambiar_contrasena: true, clinica: null },
+    });
+    const auth = setup(client);
+
+    expect(await auth.signIn('principal', 'Mpqr-4827-tvkz')).toBe('must-change-password');
+    expect(auth.isSignedIn()).toBe(false);
+    expect(auth.pendingPasswordChange()).toEqual({
+      nombreUsuario: 'principal',
+      nombre: 'Od. Principal (demo)',
+    });
+    expect(client.auth.signOut).not.toHaveBeenCalled();
+
+    // Tras cambiarla, vuelve a entrar con la nueva y su mismo usuario
+    client.from().maybeSingle.mockResolvedValueOnce({ data: PROFILE_ROW, error: null });
+    expect(await auth.signInAgain('Nueva-Clave-2026')).toBe('ok');
+    expect(client.auth.signInWithPassword).toHaveBeenLastCalledWith({
+      email: 'principal@usuarios.lunara.invalid',
+      password: 'Nueva-Clave-2026',
+    });
+    expect(auth.pendingPasswordChange()).toBeNull();
+    expect(auth.isSignedIn()).toBe(true);
+  });
+
+  it('refleja el nombre nuevo en la sesión', async () => {
+    const auth = setup(fakeSupabase());
+    await auth.signIn('principal', 'clave-segura');
+    auth.updateUserName('Od. Ana Prueba');
+    expect(auth.session()?.usuario.nombre).toBe('Od. Ana Prueba');
   });
 
   it('recupera la sesión guardada al abrir la app (D-040)', async () => {

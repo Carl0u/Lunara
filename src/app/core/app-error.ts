@@ -5,9 +5,11 @@
  * - not-found: el registro no existe o no es de esta clínica.
  * - conflict: alguien lo cambió en otro dispositivo después de abrirlo.
  * - offline: no hubo conexión.
+ * - rejected: el servidor no lo permitió por una regla del negocio (en `detail`, cuál).
  * - failed: cualquier otro error.
  */
-export type AppErrorKind = 'duplicate' | 'not-found' | 'conflict' | 'offline' | 'failed';
+export type AppErrorKind =
+  'duplicate' | 'not-found' | 'conflict' | 'offline' | 'rejected' | 'failed';
 
 export class AppError<Detail = null> extends Error {
   constructor(

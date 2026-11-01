@@ -1,10 +1,11 @@
 import { Routes } from '@angular/router';
-import { signedInGuard, signedOutGuard } from './core/auth/guards';
+import { pendingPasswordChangeGuard, signedInGuard, signedOutGuard } from './core/auth/guards';
 import { AUTH_TEXTS } from './core/auth/texts';
 import { Shell } from './core/layout/shell';
 import { LAYOUT_TEXTS, pageTitle } from './core/layout/texts';
 import { AUDITORIA_TEXTS } from './features/auditoria/texts';
 import { PATIENTS_TEXTS } from './features/pacientes/texts';
+import { CAMBIO_TEXTS, CUENTA_TEXTS, USUARIAS_TEXTS } from './features/usuarias/texts';
 import { unsavedChangesGuard } from './shared/unsaved-changes';
 
 const loadPlaceholder = () =>
@@ -18,6 +19,14 @@ export const routes: Routes = [
     title: pageTitle(AUTH_TEXTS.title),
     canActivate: [signedOutGuard],
     loadComponent: () => import('./core/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    // Fuera del marco: con una contraseña temporal no se ve nada más hasta cambiarla
+    path: 'cambiar-contrasena',
+    title: pageTitle(CAMBIO_TEXTS.title),
+    canActivate: [pendingPasswordChangeGuard],
+    loadComponent: () =>
+      import('./features/usuarias/change-password-page').then((m) => m.ChangePasswordPage),
   },
   {
     path: '',
@@ -90,6 +99,16 @@ export const routes: Routes = [
         title: pageTitle(AUDITORIA_TEXTS.heading),
         loadComponent: () =>
           import('./features/auditoria/activity-page').then((m) => m.ActivityPage),
+      },
+      {
+        path: 'configuracion/usuarias',
+        title: pageTitle(USUARIAS_TEXTS.heading),
+        loadComponent: () => import('./features/usuarias/users-page').then((m) => m.UsersPage),
+      },
+      {
+        path: 'mi-cuenta',
+        title: pageTitle(CUENTA_TEXTS.title),
+        loadComponent: () => import('./features/usuarias/account-page').then((m) => m.AccountPage),
       },
     ],
   },

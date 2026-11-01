@@ -33,6 +33,22 @@ jobs:
       - run: npm run build
       - run: npm test
 
+  funciones:
+    name: Edge Functions (tipos y lint con Deno)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: supabase/functions/usuarias
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.5.x
+      # --frozen: falla si deno.lock no coincide con deno.json
+      - run: deno check --frozen index.ts
+      - run: deno lint
+
   base:
     name: Base de datos (migraciones y pgTAP)
     runs-on: ubuntu-latest

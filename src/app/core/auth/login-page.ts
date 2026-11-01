@@ -3,9 +3,10 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DemoNotice } from '../../shared/demo-notice/demo-notice';
 import { AuthService, type SignInResult } from './auth-service';
+import { CHANGE_PASSWORD_PATH } from './guards';
 import { AUTH_TEXTS } from './texts';
 
-type LoginError = Exclude<SignInResult, 'ok'> | 'missing-fields';
+type LoginError = Exclude<SignInResult, 'ok' | 'must-change-password'> | 'missing-fields';
 
 @Component({
   selector: 'app-login-page',
@@ -44,6 +45,8 @@ export class LoginPage {
       const result = await this.auth.signIn(username, password);
       if (result === 'ok') {
         await this.router.navigateByUrl('/');
+      } else if (result === 'must-change-password') {
+        await this.router.navigateByUrl(CHANGE_PASSWORD_PATH);
       } else {
         this.error.set(result);
       }

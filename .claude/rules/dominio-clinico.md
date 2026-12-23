@@ -22,7 +22,7 @@ Regla (D-015, D-016, L-001): **fidelidad al Word**. Todo campo, texto o símbolo
    - ¿Está usted embarazada?
    - ¿Está bajo tratamiento médico? (Especifique)
    - ¿Sufre de alguna enfermedad importante? (Especifique)
-   - "Alegias" (Especifique). Así está escrito en el Word; mostrar "Alergias" solo si se confirma P-012.
+   - "Alegias" (Especifique). Así está escrito en el Word; se muestra "Alergias" (D-044).
    - Enfermedades cardíacas (Especifique)
 
    Los que dicen "Especifique" llevan un texto que aparece cuando la respuesta es "Sí".
@@ -67,15 +67,23 @@ Regla (D-015, D-016, L-001): **fidelidad al Word**. Todo campo, texto o símbolo
 | Círculo | Caries | Rojo |
 
 - **Convención de color:** rojo = hallazgo o por hacer; azul = realizado o existente.
-- **Caries y obturaciones** se marcan sobre la cara del diente (D-037; se valida con la demo).
+- **Caries y obturaciones** son un **círculo** rojo o azul sobre la cara del diente, como en el Word (D-037, D-071). No se pinta la cara.
 - **Ajustes confirmados (D-037):** arcada superior completa, rótulo 82 corregido, sin filas de movilidad ni recesión.
-- **Interacción:** tocar el diente, luego la cara, luego el símbolo. Máximo 3 toques por hallazgo, sin depender de hover.
+- **Interacción (D-078):** primero el símbolo en la paleta fija, luego el diente y, en caries y obturado, la cara. Prótesis: símbolo, diente inicial, diente final. Máximo 3 toques por hallazgo, sin depender de hover. Cada marca se guarda al momento y se puede deshacer.
+- **Endodoncia, corona y prótesis realizadas:** rojo y azul según D-046a; la odontóloga lo tiene que validar (Q-023).
 - **Persistencia:** cada marca es un registro nuevo en `odontograma_registro` (diente, cara, símbolo, estado, autora, fecha). El estado actual es el último registro de cada diente y cara. No se hace UPDATE ni DELETE.
+
+## Aviso de antecedentes (D-068)
+
+- Se ve en todas las pestañas de la ficha: alergias, enfermedades y tratamiento con respuesta Sí, con su detalle.
+- Es solo un aviso: no bloquea ni interpreta nada.
 
 ## Evoluciones y firmas
 
 - **Contenido:** fecha, descripción, odontóloga (la sesión activa, no se escribe a mano) y la firma del paciente en un canvas táctil.
 - **Una evolución firmada no cambia.** Una corrección es una evolución nueva con `corrige_a` apuntando a la original.
+- **Fecha:** real, no futura y no mayor a un año (D-075).
+- **Al confirmar la firma,** la cita de hoy de ese paciente pasa a atendida (D-070), en la misma transacción.
 - **Cada firma** guarda la imagen en Storage, la fecha y hora, quién atendió, y (desde la fase 2) un hash SHA-256 del registro.
 
 ## Agenda

@@ -29,7 +29,7 @@ Datos de salud = datos sensibles (LOPDP). Acceso con clave personal y trazabilid
 
 - **Sin datos de pacientes fuera de la base:** no guardes datos de pacientes en `localStorage` ni en `sessionStorage`. El caché offline, si se implementa (RNF-12), va cifrado y requiere aprobación.
 - **Sin logs con datos personales:** ni `console.log`, ni mensajes de error, ni analítica.
-- **Inactividad:** el bloqueo por inactividad y la sesión persistente dependen de P-011 (sin confirmar). No lo implementes hasta que pase a D-.
+- **Inactividad:** la sesión sigue abierta al cerrar la app (D-040) y se cierra tras 4 h sin actividad (D-055). Sin PIN (D-069).
 
 ## Antes de datos reales (fase 2)
 

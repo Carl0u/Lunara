@@ -13,7 +13,7 @@ Desarrollador y dueño del código: Carlos (una sola persona, en horas libres). 
 ## 1. Antes de cualquier tarea
 
 1. Lee `memory.md` completo: decisiones (D-), propuestas sin confirmar (P-), preguntas abiertas (Q-) y lecciones aprendidas (L-). Luego revisa en `docs/requisitos.md` los requisitos de la fase en curso.
-2. Si la tarea toca historia clínica u odontograma, revisa `docs/referencia/` (el Word original y sus imágenes) antes de escribir código.
+2. Si la tarea toca una pantalla, revisa `docs/diseno-v4.md` y sus capturas. Si toca historia clínica u odontograma, revisa `docs/referencia/` (el Word original y sus imágenes) antes de escribir código.
 3. Revisa el estado del repo: `git status` y `git log --oneline -10`.
 4. Confirma que entiendes la tarea. Si es más grande que un cambio pequeño (más de ~3 archivos, una migración o una pantalla nueva), presenta primero un plan corto y espera el visto bueno de Carlos.
 
@@ -28,15 +28,16 @@ Desarrollador y dueño del código: Carlos (una sola persona, en horas libres). 
   2. `memory.md`.
   3. `docs/requisitos.md` (copia de la v0.2 del documento de alcance): alcance aprobado por fase.
   4. `docs/referencia/`.
+  5. `docs/diseno-v4.md`: cómo se ve. Si el diseño contradice una D- anterior, no elijas tú: mira D-078 y, si no está ahí, pregunta.
 
 ## 3. Stack
 
 | Capa | Tecnología |
 |---|---|
-| Frontend | Angular (componentes standalone, signals), TypeScript estricto, Tailwind CSS, PWA |
+| Frontend | Angular 22, siempre la última versión estable (componentes standalone, signals, sin zone.js), TypeScript estricto en la versión que pida Angular (L-026), Tailwind CSS 4, PWA |
 | Backend | Supabase: PostgreSQL + RLS, Auth, Storage, Edge Functions (Deno). En la demo no hay backend propio. |
-| Hosting | Cloudflare Pages (frontend). Supabase gratuito solo para la demo; Supabase Pro antes de usar datos reales. |
-| Pruebas | Unitarias con el runner del proyecto (Vitest recomendado), e2e con Playwright, base de datos con pgTAP (`supabase test db`) |
+| Hosting | Cloudflare Workers, solo archivos estáticos (D-054, D-077). Supabase gratuito solo para la demo; Supabase Pro antes de usar datos reales. |
+| Pruebas | Unitarias con Vitest, e2e con Playwright, base de datos con pgTAP (`supabase test db`), Edge Functions con Deno |
 
 ## 4. Comandos
 
@@ -64,7 +65,9 @@ Desarrollador y dueño del código: Carlos (una sola persona, en horas libres). 
 ├── .claude/rules/            ← reglas detalladas (dominio, seguridad, verificación)
 ├── docs/
 │   ├── requisitos.md         ← requisitos funcionales y no funcionales por fase
-│   ├── referencia/           ← Word original de la historia clínica e imágenes
+│   ├── arquitectura.md       ← hexagonal por funcionalidad: capas, fronteras y SOLID
+│   ├── diseno-v4.md          ← colores, tipografía, pantallas y comportamiento
+│   ├── referencia/           ← Word original, imágenes y capturas de la v4
 │   └── memory-archivo.md     ← entradas viejas de memory.md (no se carga)
 ├── src/app/
 │   ├── core/                 ← auth, guards, cliente Supabase, interceptores
@@ -103,6 +106,7 @@ Desarrollador y dueño del código: Carlos (una sola persona, en horas libres). 
   - Todo cambio de esquema va en una migración nueva dentro de `supabase/migrations/`. Nunca edites una migración ya aplicada.
   - Toda tabla nueva lleva `clinica_id`, RLS activado y su prueba pgTAP.
 - **Commits** pequeños, en español e imperativo: `Agrega validación de horario en citas`.
+- **Arquitectura (D-067, D-076):** hexagonal por funcionalidad y principios SOLID. Lee `docs/arquitectura.md` antes de crear o mover archivos en `features/`: es obligatorio para el código nuevo. Lo existente se reordena solo al pasar su pantalla a la v4.
 - **Dependencias:** no agregues una librería sin explicar por qué y sin preguntar antes.
 
 ## 7. Reglas no negociables

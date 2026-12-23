@@ -1,0 +1,82 @@
+# Archivo de memory.md
+
+> Entradas antiguas del registro de sesiones, movidas el 2026-12-22 sin cambios. No se carga solo.
+
+## Registro de sesiones
+
+- **2026-10-12:** Investigación de competencia y normativa. Decisiones D-001 a D-003.
+- **2026-10-20:**
+  - Cambio a una instalación por clínica, stack Angular + Supabase, Cloudflare.
+  - Documento de alcance v0.1.
+  - Carlos revisó los requisitos y salieron D-015 a D-019 y P-001 a P-011.
+- **2026-10-24:** Se crean `CLAUDE.md`, `memory.md` y `.claude/rules/`.
+- **2026-10-24:** Carlos confirma D-020 a D-025: landing con reserva, lista de servicios, disponibilidad de las odontólogas, sin antecedentes previos, sin correo, mensaje único. Quedan P-008, P-013 a P-016 y Q-008 y Q-009.
+- **2026-10-24:** D-026 (CIE-10 fuera, CPO/ceo solo en el reporte), D-027 (landing como complemento editable, fase 2), D-028 (sin duraciones por servicio). La clínica usa WhatsApp normal. Abiertas: P-014 y P-017.
+- **2026-10-24:** D-029 (WhatsApp API + recomendar WhatsApp Business), D-030 (horario semanal y turnos de 30 min), D-031 (sin asignación automática). Abierta: P-018. Documento de alcance actualizado a la v0.2.
+- **2026-10-24:** D-032 (mismos permisos para las dos, usuario propio cada una) y D-033 (agenda única, 1 paciente por turno, sin asignación).
+- **2026-10-24:** D-034 (horario de lunes a viernes, configurable), D-035 (8 servicios), D-036 (días cerrados pospuestos). Abiertas: P-019 y Q-010.
+- **2026-10-24:** D-034 actualizado: lunes a sábado de 9:00 a 17:30, almuerzo de 12:00 a 13:00. P-019 rechazada. Planificación cerrada para iniciar la demo.
+- **2026-10-24:** Plan de la demo propuesto, esperando aprobación: T0 preparación · T1 esqueleto · T2 base y acceso · T3 primer despliegue · T4 configuración y servicios · T5 pacientes · T6 odontograma · T7 historia y firma · T8 evoluciones · T9 agenda y panel del día · T10 PDF · T11 WhatsApp (solo si da tiempo) · T12 aceptación. Nuevas: P-020, Q-011 a Q-018, L-003.
+- **2026-10-24:** Carlos responde las preguntas: D-038 a D-046 (P-001 y P-012 confirmadas, P-009 rechazada, sesión persistente, N° correlativo, sin citas fuera de horario; odontograma delegado en Claude). T0: `git init` y remoto configurado; el repo es público (Q-019), sin push. T1: Angular 22.2.4 zoneless + Tailwind 4 + Vitest + angular-eslint + Playwright (iPad, PC y celular) + PWA solo de la app + `supabase init`. Íconos de la PWA recortados del logo (D-014).
+- **2026-10-24:** Push a GitHub hecho por Carlos (el repo sigue público; Q-019 abierta). Docker Desktop reinstalado en D:. T2:
+  - Migración con `clinica`, `usuario` y `servicio`, RLS, `app.clinica_actual()` (null si la usuaria está desactivada) y un trigger que impide desactivar a la propietaria o borrar usuarias.
+  - Seed ficticio: 2 usuarias y los 8 servicios.
+  - Ingreso con usuario → `<usuario>@usuarios.lunara.invalid`, registro público cerrado, contraseña de 8 caracteres o más, sesión persistente, encabezado con la usuaria y "Cerrar sesión".
+  - Pruebas: 19 pgTAP, 23 unitarias, 27 e2e.
+- **2026-10-24:** D-047 a D-049 (contraseñas con mayúscula, minúscula, número y símbolo; bundle de 700 kB; repo público con los datos de la clínica). T3, parte Supabase:
+  - Carlos creó el proyecto y corrió `link`, `db push` y `config push` (solo Auth).
+  - Creó las 2 usuarias en el panel y corrió `supabase/datos-iniciales-nube.sql`.
+  - Verificado por la API: registro cerrado, ingreso con contraseña activo y tablas inaccesibles sin sesión.
+  - El build de producción apunta a la nube; `npm run start:nube` la prueba en local.
+- **2026-10-24:** Se evaluó desarrollar sin Docker. `supabase db query --linked` funciona sin Docker, pero un `db reset` desde cero necesitaría un segundo proyecto. Carlos decide mantener Docker para las pruebas (D-050). Se revisó el historial de git y no tiene secretos; `.gitignore` ahora cubre los certificados (D-051).
+- **2026-10-24:** D-052 (P-020) y D-053 (ingreso con el correo completo y mensaje para usuaria sin confirmar). `start:nube` arreglado (L-008). P-011: Carlos propone cerrar la sesión tras 4 h sin actividad, Claude lo recomienda; falta su confirmación.
+  - T3 terminado: Cloudflare creó un Worker, se agregaron `wrangler.jsonc` y `.node-version` (L-009).
+  - Verificado en la URL publicada: todas las rutas responden 200, el ingreso consulta el Supabase de la nube, el service worker se registra y en celular no hay scroll horizontal.
+  - Pendiente: e2e con Docker de la prueba del correo completo, y que Carlos ingrese con su usuaria real desde el iPad.
+- **2026-10-24:** Carlos ingresó desde el iPad con su usuaria de la nube. D-055 (cierre tras 4 h sin actividad). T4:
+  - Migración de configuración, horario, servicios y bucket del logo, con 24 pgTAP nuevas (43 en total).
+  - Pantalla Configuración con 3 secciones e interruptor compartido (`shared/toggle-switch`).
+  - Pruebas: 46 unitarias y 42 e2e (las que guardan cambios corren solo en escritorio).
+  - Se corrigió el diseño en celular: horas en su propia línea y botones de servicio juntos.
+- **2026-10-24:** T4 publicado y revisado en la nube con la sesión de Carlos. T5 (D-057):
+  - Migración `paciente` con N° de historia por trigger, búsqueda sin acentos (`unaccent`), documento único por clínica y sin borrado; 22 pgTAP nuevas (65 en total).
+  - Lista con buscador, formulario con edad en vivo y aviso de cédula, y ficha con pestañas (Datos lista; Citas, Historia y Evoluciones en construcción).
+  - Pruebas: 67 unitarias y 58 e2e.
+  - El algoritmo de la cédula es el público de módulo 10, no verificado contra el Registro Civil.
+- **2026-10-25:** T5 revisado en la nube; nueva propuesta P-021 (aviso de versión nueva). T6 (D-058):
+  - Migración `odontograma_registro`, solo inserción, con anulación (`anula_a`) y validaciones de diente FDI, cara, estado y prótesis en una misma fila; 20 pgTAP nuevas (85 en total).
+  - Odontograma SVG fiel al Word, panel del diente, paleta de la leyenda, anular y deshacer.
+  - Pruebas: 89 unitarias y 70 e2e, incluido el criterio de aceptación (caries, obturación, extracción y corona en 3 toques o menos).
+- **2026-10-25:** Crítica de diseño de toda la interfaz con `/impeccable critique`, en dos evaluaciones aisladas: 26/40 ("Aceptable").
+  - P1: desbordamiento de 134-200 px en iPad vertical (`shell.html` sin `min-w-0`), panel del diente modal que tapa el odontograma, y huecos de foco y lector de pantalla.
+  - P2: formularios (errores sin marcar, pérdida de datos, sin confirmación al registrar) y orden de la ficha (abre en Datos).
+  - Informe en `.impeccable/critique/`. Carlos eligió D-059.
+- **2026-10-25:** D-059 implementado.
+  - Panel acoplado fijo al borde inferior desde 1024 px, sin velo; al abrirlo, el odontograma sube bajo el encabezado y la paleta pasa a mosaicos. Por debajo de 1024 px sigue la hoja modal.
+  - Accesibilidad: foco al título al abrir, foco atrapado en la hoja, retorno del foco al diente, foco visible en los dientes y nombres "Endodoncia, por hacer/realizado".
+  - Avisos siempre con el diente y aviso de prótesis debajo del dibujo.
+  - Pruebas: 93 unitarias, 85 pgTAP y 77 e2e. El detector de diseño quedó limpio en el odontograma.
+- **2026-10-25:** iPad vertical (`/impeccable adapt`). Con eso quedan resueltos los 3 P1 de la crítica.
+  - `min-w-0` en la columna de contenido del marco: la página ya no se desborda entre 768 y 1023 px.
+  - El odontograma tiene un ancho mínimo de 812 px, así que el área táctil de cada diente es de 44 px o más en todos los anchos. Por debajo de 1024 px se desplaza dentro de su tarjeta, con el aviso "Desliza de lado… o gira la pantalla".
+  - Nueva e2e que recorre 768, 834, 1024 y 1194 px; 78 e2e en total.
+- **2026-10-25:** D-060 implementado (pasada de interfaz).
+  - Base: curva y animaciones propias (subir, bajar, aparecer, sello), selección y foco con la marca, transición suave entre páginas y respuesta al presionar los botones.
+  - Odontograma: cada marca nueva se dibuja como un trazo y las caras se rellenan con transición; el panel, la hoja y el aviso entran deslizándose.
+  - Ficha: encabezado compacto (nombre, N° y edad). Al registrar un paciente, el N° cae como un sello y aparece "Paciente registrado · N°" durante 6 s.
+  - Pacientes: lupa en el buscador, conteo ("Mostrando los primeros 50…"), filas encabezadas por el nombre y vacíos que llevan a registrar. El formulario se agrupa en Identificación, Contacto y Otros datos.
+  - Pruebas: 95 unitarias, 85 pgTAP y 81 e2e. Configuración en iPad falló dos veces justo después de arrancar Supabase local y pasó al repetir.
+- **2026-10-25:** D-061. Pregunta de Carlos: en la hoja, Caries se veía en el diente grande y Endodoncia no. Era una limitación: el diente grande solo pintaba caras.
+  - Componente compartido `g[app-figures]` (odontograma y panel). La regla de lint de selectores ahora acepta atributos `app-` para componentes dentro de un `<svg>`.
+  - La prótesis total ahora cuenta como "pasa por este diente" en toda su fila (lista de marcas y nombre accesible del diente).
+  - Se quitaron las transiciones entre páginas (L-019).
+  - Pruebas: 95 unitarias, 85 pgTAP y 82 e2e.
+- **2026-10-25:** T7 (D-062).
+  - Migración `historia_clinica` (una por paciente, se edita y no se borra) y `firma` (solo inserción, foto de los antecedentes al firmar) con el bucket privado `firma`; 30 pgTAP nuevas (115 en total).
+  - Pantalla de la historia con control segmentado compartido (Sí/No, 0-3), hoja de firma compartida (`shared/signature-sheet`, servirá para T8) y aviso de cambios sin guardar.
+  - Arreglada la pestaña activa de la ficha, que no se distinguía.
+  - Pruebas: 107 unitarias, 115 pgTAP y 94 e2e.
+- **2026-10-25:** Auditoría técnica (16/20) y plan D-063. Bloque 1 (robustez): conflicto entre dispositivos, errores comunes, reintento de la firma y diálogo compartido. Pruebas: 119 unitarias, 115 pgTAP y 97 e2e.
+- **2026-10-26:** Bloque 2 (CI): `.github/workflows/verificar.yml` corre lint, build, unitarias y pgTAP (`supabase db start` + `test db`) en cada push y PR a main. Las e2e siguen locales. La CI no bloquea el despliegue de Cloudflare: solo avisa. Lockfile completado (L-022).
+- **2026-10-26:** Bloque 3 (D-064): migración `auditoria` con triggers y `registrar_apertura`, 22 pgTAP nuevas (137 en total); pantalla "Registro de actividad". Pruebas: 123 unitarias, 137 pgTAP y 103 e2e.
+- **2026-11-01:** Bloque 4 (D-065): migración `usuarias` (5 funciones SQL solo para service_role, fila propia visible, `clinica_actual()` nula con contraseña temporal), Edge Function `usuarias` con `deno.lock`, job de Deno en la CI, pantallas Usuarias, Mi cuenta y "Elige tu contraseña". Pruebas: 137 unitarias, 164 pgTAP y e2e de usuarias en iPad, PC y celular.

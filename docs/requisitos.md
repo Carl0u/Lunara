@@ -1,4 +1,4 @@
-# Requisitos — Lunara (copia de la v0.2 del documento de alcance, 2026-10-24; actualizada con D-040 a D-046)
+# Requisitos — Lunara (copia de la v0.2 del documento de alcance, 2026-10-24; actualizada con D-040 a D-079)
 
 > Alcance aprobado del producto. Un RF **vigente** (que no esté marcado "Propuesto", "Por confirmar" ni "Eliminado") está aprobado y se puede implementar en su fase.
 > Si algo aquí contradice a `memory.md`, manda `memory.md`. Si cambia una decisión, actualiza este archivo en la misma tarea.
@@ -9,16 +9,16 @@
 ### Acceso y usuarios
 | ID | Requisito | Fase |
 |---|---|---|
-| RF-01 | Inicio de sesión con **usuario** y contraseña, no correo (D-017). La sesión sigue abierta al cerrar la app (D-040). Propuesto: bloqueo por inactividad (P-011). | Demo |
+| RF-01 | Inicio de sesión con **usuario** y contraseña, no correo (D-017). La sesión sigue abierta al cerrar la app (D-040) y se cierra tras 4 h sin actividad (D-055). Sin PIN (D-069). | Demo |
 | RF-02 | Un solo nivel de permisos: las dos odontólogas pueden hacer todo, cada una con su propio usuario (D-032). | Demo |
-| RF-03 | Cualquier usuaria crea y desactiva usuarios y restablece contraseñas. La cuenta de la propietaria no se puede desactivar (ni por ella misma). Un usuario nunca se borra. | F2 |
+| RF-03 | Cualquier usuaria crea y desactiva usuarios y restablece contraseñas. La cuenta de la propietaria no se puede desactivar (ni por ella misma). Un usuario nunca se borra. Hecho antes de tiempo (D-065). | Demo |
 | RF-04 | Configuración de la clínica: nombre comercial, logo, dirección, teléfono, horario de atención semanal y pausa de almuerzo. | Demo |
 
 ### Pacientes
 | ID | Requisito | Fase |
 |---|---|---|
 | RF-05 | Registro: nombres y apellidos, cédula, fecha de nacimiento (edad calculada), profesión/actividad, celular, correo opcional y canal de llegada (WhatsApp, llamada, Instagram, agenda online, referido). Aviso sin bloquear si el dígito verificador de la cédula no cuadra, más pasaporte y "sin documento" (D-042). | Demo |
-| RF-06 | Búsqueda por nombre, cédula o celular. | Demo |
+| RF-06 | Búsqueda por nombre, cédula o celular, con paginación (10, 25 o 50) y filtros de orden y estado (D-073). | Demo |
 | RF-07 | Ficha única: datos, citas, historia clínica, odontograma, evoluciones y adjuntos. | Demo |
 | RF-08 | Número de historia clínica correlativo, asignado automáticamente por clínica (D-041). | Demo |
 | RF-09 | Adjuntos por paciente: radiografías, fotos y PDFs. | F2 |
@@ -58,8 +58,8 @@
 |---|---|---|
 | RF-26 | Encabezado: lugar y fecha, motivo de consulta, enfermedad o problema actual, signos vitales (una línea libre). | Demo |
 | RF-27 | Antecedentes personales Sí/No con "especifique" donde el Word lo tiene ("Alegias" se muestra como "Alergias", D-044), y antecedentes familiares. | Demo |
-| ~~RF-28~~ | Eliminado: aviso de antecedentes en la ficha (D-043). | — |
-| RF-29 | Declaración de veracidad y protección de datos firmada por el paciente con el dedo en el iPad (D-013). | Demo |
+| RF-28 | Aviso de antecedentes visible en toda la ficha: alergias, enfermedades y tratamiento con respuesta Sí. No bloquea nada (D-068, reemplaza a D-043). | Demo |
+| RF-29 | Declaración de veracidad y protección de datos firmada por el paciente con el dedo en el iPad (D-013). Si cambian los antecedentes, pide firma nueva y conserva la anterior (D-052). Un punto no vale como firma (D-075). | Demo |
 | RF-30 | Examen del sistema estomatognático con sus 11 elementos y observaciones. | Demo |
 | RF-31 | Indicadores: placa 0–3, cálculo 0–3, gingivitis 0–1, enfermedad periodontal (leve/moderada/severa), mala oclusión, fluorosis, total de dientes. | Demo |
 | ~~RF-32~~ | Eliminado: CIE-10 y "planes" del 033. El CPO/ceo se calcula por dentro solo para el reporte (D-026). | — |
@@ -69,22 +69,22 @@
 | ID | Requisito | Fase |
 |---|---|---|
 | RF-34 | Permanentes 11–48 y temporales 51–85 (FDI) con la disposición del Word; arcada superior completa y rótulo 82 corregido. | Demo |
-| RF-35 | Simbología completa del Word; rojo = por hacer, azul = realizado. Detalle de colores, prótesis y marcas que coexisten en D-046. | Demo |
+| RF-35 | Simbología completa del Word; rojo = por hacer, azul = realizado. Caries y obturado son círculos sobre la cara (D-071). Detalle de colores, prótesis y marcas que coexisten en D-046; tratamientos ya realizados, por validar en Q-023. | Demo |
 | ~~RF-36~~ | Eliminado: filas de movilidad y recesión. | — |
-| RF-37 | Marcar un hallazgo en máximo 3 toques: diente, cara, símbolo. Prótesis de varios dientes: diente inicial, símbolo, diente final (D-046). | Demo |
+| RF-37 | Marcar un hallazgo en máximo 3 toques: diente, cara y símbolo en este orden: símbolo, diente y, en caries y obturado, la cara. Prótesis de varios dientes: símbolo, diente inicial, diente final (D-078). Cada marca se guarda al momento y se puede deshacer. | Demo |
 | RF-38 | Historial: ver el odontograma tal como estaba en una fecha anterior. | F2 |
 
 ### Evolución del tratamiento
 | ID | Requisito | Fase |
 |---|---|---|
-| RF-39 | Por sesión: fecha, descripción, odontóloga (la de la sesión activa) y firma del paciente en el iPad. | Demo |
+| RF-39 | Por sesión: fecha, descripción, odontóloga (la de la sesión activa) y firma del paciente en el iPad. Fecha real, no futura y no mayor a un año. El texto sin firmar no se pierde (D-075). Al confirmar la firma, la cita de hoy pasa a atendida (D-070). | Demo |
 | RF-40 | Una evolución firmada no se edita ni se borra; se corrige con una entrada nueva que cita la anterior. | Demo |
 | RF-41 | Cada firma guarda fecha, hora, autora y hash de integridad. | F2 |
 
 ### Reportes
 | ID | Requisito | Fase |
 |---|---|---|
-| RF-42 | Panel del día: citas de hoy con su estado y pacientes nuevos de la semana. | Demo |
+| RF-42 | Hoy (panel del día): paciente actual, citas de hoy con su estado y pacientes nuevos de la semana. | Demo |
 | RF-43 | Pacientes: nuevos vs. recurrentes por mes, canal de llegada, inactivos ≥ 6 meses. | F2 |
 | RF-44 | Clínico: hallazgos y tratamientos del odontograma por mes y odontóloga, y CPO/ceo promedio (D-026). | F3 |
 | RF-45 | Facturación: facturado por mes, odontóloga y tratamiento; anuladas. Visible para las dos (D-032). | F3 |
@@ -111,7 +111,7 @@
 |---|---|
 | RNF-01 | Cada usuaria con su propia clave; sin cuentas compartidas (AM 5216, art. 15). |
 | RNF-02 | RLS en todas las tablas: filtra por clínica y exige usuario activo. |
-| RNF-03 | Auditoría inalterable de quién vio, creó o modificó cada historia (F2). |
+| RNF-03 | Auditoría inalterable de quién vio, creó o modificó cada historia. Hecho en la demo (D-064). |
 | RNF-04 | Evoluciones, firmas y odontograma de solo inserción. |
 | RNF-05 | HTTPS; datos y archivos cifrados en reposo; .p12 cifrada aparte. |
 | RNF-06 | Respaldo diario (Supabase Pro) + copia mensual fuera de Supabase, antes de datos reales. |
@@ -122,6 +122,8 @@
 | RNF-11 | Propuesto: agenda y ficha cargan en < 2 s con conexión móvil normal. |
 | RNF-12 | Propuesto: si se corta internet, no se pierde lo escrito. |
 | RNF-13 | Español de Ecuador, USD, dd/mm/aaaa, zona America/Guayaquil. |
+| RNF-15 | Mantenible: principios SOLID, arquitectura hexagonal por funcionalidad con fronteras revisadas por ESLint, y reglas del negocio con pruebas (D-067, D-076). |
+| RNF-16 | Aviso de "Sin conexión" en todas las pantallas; nada se da por guardado sin respuesta del servidor (D-075). |
 | RNF-14 | Un solo código para todas las clínicas; la configuración de cada una va en la base. |
 
 Ningún paciente real entra al sistema hasta cumplir RNF-01 a RNF-08.
@@ -156,4 +158,5 @@ Ningún paciente real entra al sistema hasta cumplir RNF-01 a RNF-08.
 - [ ] Exporta la historia a PDF y se parece al Word.
 - [ ] Si dio tiempo: su celular recibe un recordatorio de prueba desde el número de prueba de Meta.
 - [ ] Todo funciona en iPad, PC y celular.
-- [ ] Publicada en Cloudflare Pages + Supabase gratuito, con el aviso "Datos de prueba, no ingresar pacientes reales".
+- [ ] Ve el aviso de antecedentes en la ficha de un paciente con alergias.
+- [ ] Publicada en Cloudflare Workers + Supabase gratuito, con el aviso "Datos de prueba, no ingresar pacientes reales".
